@@ -8,3 +8,24 @@ packages = [
 
 [suspicious]
 packages = ["lodahs"]  # fake name, one swap away from lodash
+
+# Added in 0.4.0 with JavaScript reachability, after seeing the tool's output on this project: not a fair test.
+[reachability]
+express = "used"
+lodash = "used"
+body-parser = "used"  # express loads it
+qs = "used"           # express parses every query string with it
+lodahs = "unused"     # malware: flagged at install whatever the label
+mkdirp = "unused"     # in the lock, but nothing requires it
+minimist = "unused"   # only mkdirp needs it
+
+# server.js: express app, _.pick(req.query, ["a", "b"]) with fixed keys, nothing else from lodash.
+[functions]
+GHSA-p6mc-m468-83gw = "not_reachable"  # pick is called, but pollution needs attacker-chosen paths; keys are fixed
+GHSA-35jh-r3h4-6jhm = "not_reachable"  # template is never called
+GHSA-r5fr-rjxr-66jc = "not_reachable"  # template is never called
+GHSA-29mw-wpgm-hmr9 = "not_reachable"  # toNumber/trim/trimEnd are never called
+GHSA-xxjr-mmjv-4gpg = "not_reachable"  # unset/omit/pullAt are never called
+GHSA-rv95-896h-c2vc = "not_reachable"  # res.location/res.redirect are never called
+GHSA-qw6h-vgh9-j6wx = "not_reachable"  # res.redirect is never called
+GHSA-hrpp-h998-j3pp = "reachable"      # express runs qs.parse on every request's query string

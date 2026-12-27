@@ -12,7 +12,7 @@ from .models import Finding, Score
 
 SEVERITY_POINTS = {"CRITICAL": 50, "HIGH": 38, "MEDIUM": 25, "LOW": 12}
 UNKNOWN_SEVERITY_AS = "MEDIUM"
-REACH_POINTS = {"function": 40, "import": 30, "unknown": 20, "not_found": 5}
+REACH_POINTS = {"install": 40, "function": 40, "import": 30, "unknown": 20, "not_found": 5}
 FIX_POINTS = 10  # a fix makes the issue cheap to act on, so fixable issues rise to the top of the queue
 PRIORITIES = [(75, "P1"), (55, "P2"), (35, "P3"), (0, "P4")]
 
@@ -111,6 +111,7 @@ def score(finding: Finding) -> Score:
     key = (reach.level if reach.status == "reachable" else reach.status) if reach else "unknown"
     reach_pts = REACH_POINTS[key]
     what = {
+        "install": "malicious package, its code runs when installed",
         "function": "reachable, the advisory's function is used",
         "import": "reachable, the package is imported",
         "unknown": "reachability unknown",

@@ -15,7 +15,7 @@ class Dependency:
 class Reachability:
     status: str  # reachable | not_found | unknown
     reason: str
-    level: str | None = None  # for reachable: "function" (named function used) or "import" (only imported)
+    level: str | None = None  # reachable: "function", "import", or "install" (malware)
     evidence: list[str] = field(default_factory=list)  # "file:line"
 
 

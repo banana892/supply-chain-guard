@@ -16,7 +16,7 @@ GitHub Action, and **never installs or runs the packages it scans**.
 |---|---|
 | **Reads dependencies** | `requirements.txt` (with `-r` includes), `pyproject.toml` (PEP 621, PEP 735, Poetry), `poetry.lock`, `uv.lock`, `package-lock.json` v1–v3, `pnpm-lock.yaml` v5–v9, `yarn.lock` (classic and Berry). Indirect dependencies are read wherever a lockfile lists them; `uv.lock` also tells direct from indirect. |
 | **Known vulnerabilities** | [OSV.dev](https://osv.dev) batch API with a local cache. GHSA, PYSEC and CVE aliases are merged into one finding. If OSV can't be reached, the result is **"incomplete"** (exit code 3), never "clean". |
-| **Reachability (Python)** | Parses your code with `ast`, without importing it. Labels each finding **reachable**, **unknown** or **not_found**. Uses PyPI dependency lists (falling back to wheel metadata for old releases) to spot packages used only through other packages, and a small table of known internal calls (e.g. `requests.get` reaches `extract_zipped_paths`). "not_found" is never treated as safe: it lowers the score but the finding stays in the report. |
+| **Reachability (Python, JS/TS)** | Reads your code without running it: Python with `ast`, JavaScript and TypeScript (`import`, `require`, `import()`) with a tokenizer and patterns. Labels each finding **reachable**, **unknown** or **not_found**. Uses PyPI dependency lists (falling back to wheel metadata for old releases) to spot packages used only through other packages, and a small table of known internal calls (e.g. `requests.get` reaches `extract_zipped_paths`). "not_found" is never treated as safe: it lowers the score but the finding stays in the report. Malware advisories are always reachable: they run at install. |
 | **Ranking** | Score = severity + reachability + fix available, giving P1–P4. Every score comes with its breakdown, e.g. `CRITICAL +50 \| function used +40 \| fix available +10`. |
 | **Suspicious packages** | Typosquats (one edit away, or a prefix/suffix like `requests-py`) of the top 1000 packages, packages under 30 days old, install scripts, and names missing from the registry (dependency confusion). |
 | **Secrets** | 8 token formats plus a generic rule (`api_key = "..."` with high entropy). Values are **always masked** (`sk_l********`) in every output. `--history` also checks every line ever committed, and names the commit that added a secret that was later deleted. |
@@ -134,23 +134,24 @@ Only one runtime dependency: [`packaging`](https://pypi.org/project/packaging/).
 
 ## Evaluation
 
-I ran it on hand-labelled test projects and compared it with pip-audit 2.10.1, in three rounds. Each round
+I ran it on hand-labelled test projects and compared it with pip-audit 2.10.1, in four rounds. Each round
 fixed what the previous one found, then was tested on a new project added *after* the fixes, with labels
 written first. The full write-up, including what the numbers can't show, is in **[EVALUATION.md](EVALUATION.md)**.
 
 | | Result |
 |---|---|
-| Vulnerabilities (ground truth: OSV) | 421 / 421 found, 0 extra. pip-audit found the same on the formats it can read, but can't read `poetry.lock` or npm lockfiles without installing, and showed most advisories twice. |
-| Reachability: is the package used? | Newest fair test: 4 of 4 used packages kept, 2 unused ones kept as noise. Earlier projects: 17 of 17 (was 8 of 11 in 0.1.0). |
-| Reachability: is the named function called? | Wrong dismissals 11 → 3 → 0 across the three versions. Newest fair test: 3 of 3 reachable advisories found, 1 wrongly called reachable. The cost: more unreachable findings kept in view. |
-| Suspicious packages | 6 / 6 planted names found, 0 false alarms (`elasticsearch8` was one in 0.1.0). |
+| Vulnerabilities (ground truth: OSV) | 459 / 459 found, 0 extra. pip-audit found the same on the formats it can read, but can't read `poetry.lock` or npm lockfiles without installing, and showed most advisories twice. |
+| Reachability: is the package used? | Newest fair test (JavaScript): 4 of 4 used packages kept, the unused one dismissed. Earlier projects: 25 of 25 (was 8 of 11 in 0.1.0). |
+| Reachability: is the named function called? | Wrong dismissals on earlier projects 11 → 3 → 0 → 0. Newest fair test (JavaScript): 1 of 2 reachable advisories found (the miss runs inside the library), 1 wrongly called reachable. The cost: more unreachable findings kept in view. |
+| Suspicious packages | 6 / 6 planted names found. 1 false alarm in the newest fair test: a made-up test package name the tool correctly reported as missing from npm. |
 | Secrets | 12 / 12 found, 1 false alarm in the newest fair test (`"X-Request-Token"`). |
 
 ## Limitations
 
-- **Reachability is static and Python-only.** It sees imports and direct calls in your own code. It can't see
-  calls made inside libraries (except a small hand-made table of known internal calls), dynamic dispatch,
-  or anything in npm projects. A name match doesn't check how a function is used (e.g. `Session` with or
+- **Reachability is static, for Python and JS/TS.** It sees imports and direct calls in your own code. It can't
+  see calls made inside libraries (except a small hand-made table of known internal calls, Python only),
+  or dynamic dispatch. JS is read with patterns, not a parser, and an unused direct npm dependency is labelled
+  not_found because npm lockfiles' dependency lists are not read yet. A name match doesn't check how a function is used (e.g. `Session` with or
   without `verify=False`). "not_found" means "not seen", which
   is why it lowers a score instead of hiding the finding.
 - **Function names come from advisory text.** OSV's PyPI records rarely list affected functions, so the names
@@ -173,7 +174,7 @@ written first. The full write-up, including what the numbers can't show, is in *
 
 ```sh
 pip install -e ".[dev]"   # or exactly what CI uses: pip install --require-hashes -r requirements-dev.txt
-pytest -q --cov           # 216 tests, offline (SCG_LIVE=1 adds a live OSV test); fails below 93% branch coverage
+pytest -q --cov           # 223 tests, offline (SCG_LIVE=1 adds a live OSV test); fails below 93% branch coverage
 ruff check . && ruff format --check .
 pytest -q --cov --cov-report=json && python scripts/coverage_badge.py   # refresh the badge
 pip install -e ".[eval]" && python eval/run_eval.py   # evaluation, needs network

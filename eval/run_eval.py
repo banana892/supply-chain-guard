@@ -11,7 +11,7 @@ Ground truth
 - Vulnerabilities: OSV's /v1/query for each of those packages, fetched here with plain urllib
   (not the scanner's client), aliases merged into one advisory group. So detection numbers measure
   how completely a tool covers OSV's data for the project, not how accurate OSV itself is.
-- Reachability: "used"/"unused" per Python package, written by hand.
+- Reachability: "used"/"unused" per package (Python and npm), written by hand.
 - Suspicious packages: names planted on purpose.
 - Secrets: {{FAKE:kind}} markers in *.tmpl files, filled with random fake values at run time,
   so the repository never contains a token-shaped string.
@@ -286,17 +286,18 @@ def evaluate_project(src: Path, work: Path, rng: random.Random) -> dict:
     else:
         result["pip_audit_flat"] = result["scg_python"] = None
 
-    # Reachability: one row per Python finding whose package has a hand label.
-    labels = {norm("PyPI", k): v for k, v in expected.get("reachability", {}).items()}
+    # Reachability: one row per finding (Python or npm) whose package has a hand label.
+    raw_labels = expected.get("reachability", {})
     functions = expected.get("functions", {})
     rows = []
     for f in scg["findings"]:
-        if f["ecosystem"] == "PyPI" and norm("PyPI", f["name"]) in labels:
+        labels = {norm(f["ecosystem"], k): v for k, v in raw_labels.items()}
+        if norm(f["ecosystem"], f["name"]) in labels:
             rows.append(
                 {
                     "package": f["name"],
                     "id": f["id"],
-                    "truth": labels[norm("PyPI", f["name"])],
+                    "truth": labels[norm(f["ecosystem"], f["name"])],
                     "label": f["reachability"]["status"],
                     "reason": f["reachability"]["reason"],
                     "priority": f["score"]["priority"],

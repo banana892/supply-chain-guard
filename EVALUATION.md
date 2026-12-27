@@ -1,14 +1,15 @@
 # Evaluation
 
-Three rounds, all run on 2026-12-27 with pip-audit 2.10.1 (Python 3.15.3). Each round after the first
+Four rounds, all run on 2026-12-27 with pip-audit 2.10.1 (Python 3.15.3). Each round after the first
 fixes what the previous one found, and adds a new project (labels written first) as the fair test:
 
 1. **0.1.0**: the first evaluation, which found three weaknesses (sections below "The projects").
 2. **0.2.0**: fixes for them ([jump](#version-020-fixing-the-weaknesses)), fair test: `fastapi-upload`.
 3. **0.3.0**: fixes for what 0.2.0 still missed ([jump](#version-030-fixing-what-020-still-missed)),
    fair test: `requests-client`.
+4. **0.4.0**: JavaScript/TypeScript reachability ([jump](#version-040-javascript-reachability)), fair test: `js-tools`.
 
-Generated numbers: [eval/RESULTS.md](eval/RESULTS.md) (0.3.0), [eval/RESULTS-0.2.0.md](eval/RESULTS-0.2.0.md)
+Generated numbers: [eval/RESULTS.md](eval/RESULTS.md) (0.4.0), [eval/RESULTS-0.3.0.md](eval/RESULTS-0.3.0.md), [eval/RESULTS-0.2.0.md](eval/RESULTS-0.2.0.md)
 and [eval/RESULTS-0.1.0.md](eval/RESULTS-0.1.0.md), with raw data in [eval/results/](eval/results/).
 To reproduce (needs network):
 
@@ -19,7 +20,7 @@ python eval/run_eval.py
 
 ## Read this first: what these numbers can and cannot show
 
-- **Small and hand-made.** Five projects at first, seven by 0.3.0 (55 packages, 421 advisories). I wrote the projects myself and I also
+- **Small and hand-made.** Five projects at first, eight by 0.4.0 (61 packages, 459 advisories). I wrote the projects myself and I also
   wrote the tool, so they may be easier for it than real code. Treat the numbers as a sanity check, not a benchmark.
 - **The vulnerability ground truth is OSV itself.** Both tools read OSV, so "recall 1.00" means "it found
   everything OSV knows for the packages it read". It does not mean "found every real vulnerability".
@@ -41,6 +42,7 @@ python eval/run_eval.py
 | tricky-reach | aliased import with a different import name (`from PIL import Image as Img`); a plugin loader using `importlib`; a package used only in tests |
 | secrets-squats | 5 planted suspicious names among 7 legitimate ones; 7 fake secrets; about a dozen look-alike decoys |
 | requests-client (0.3.0) | Added after the 0.3.0 fixes: requests through a Session, a legitimate digit-suffix package (`elasticsearch7`), TLS packages installed but unused |
+| js-tools (0.4.0) | Added with JS reachability, labels written first: TypeScript and ES modules, a subpath import (`lodash/template`), destructured `require`, an unused direct dependency, a package used only by tests |
 | fastapi-upload (0.2.0) | Added after the fixes, as a fair test: framework packages used only through FastAPI/uvicorn, Pillow opened from uploads, new secret decoys |
 
 ## Results (0.1.0)
@@ -246,3 +248,53 @@ cryptography) that would fail the build.
 - **Name matches don't check how a function is used.** `Session` is used, but not with `verify=False`.
 - **Header-like values in the generic secret rule** (`X-Request-Token`).
 - **The internal-call table is small** and hand-made. A real call graph through library code would replace it.
+
+## Version 0.4.0: JavaScript reachability
+
+### What changed
+
+1. **JS/TS files are indexed** (`.js .mjs .cjs .jsx .ts .tsx` and friends; tests, `.d.ts` and minified files
+   skipped). There is no JS parser in Python's standard library, so a tokenizer removes comments and strings,
+   then `import`, `export … from`, `require()` and `import()` are matched as patterns, along with called and
+   accessed names. Aliases (`{ template: tpl }`, `{ Router as R }`) and subpath imports (`lodash/template`
+   uses `template`) are followed. `require(variable)` makes the result "unknown", as `importlib` does in Python.
+2. **Advisory names for JS** ignore the language's own objects: an example calling `Date.now()` no longer
+   makes `now` the function to look for. `_.template` counts as naming lodash.
+3. **Malware is never demoted.** `lodahs` was labelled not_found (P3/P4) on the first run, because nothing
+   imports it. Malicious code runs at install time, so malware advisories are now always "reachable (install)".
+   This applies to Python too.
+
+### Fair test: `js-tools`, added with these changes
+
+Labels and expected results were written first, then the tool was run.
+
+| Check | Expected | Result |
+|---|---|---|
+| Used packages kept in view (4 with findings) | all | 4 of 4: lodash, minimist and axios imported, follow-redirects unknown through axios |
+| moment, declared but never imported (mentioned only in a comment) | not_found | not_found |
+| lodash `template` command injection | reachable | reachable, but only because the advisory names no function and lodash is imported |
+| lodash `template` imports-key injection | not reachable (no `options.imports` passed) | **labelled reachable: wrong**. `template` is called, just not in the vulnerable way: the same weakness as `Session`/`verify=False` |
+| lodash ReDoS (`trim`, `toNumber`) | not reachable | reachable (import level): **noise**. The names are backticked prose, which can only raise a finding |
+| minimist prototype pollution (`setKey`) | a miss (internal call) | **not_found: wrong**, as predicted. Still P2, so it fails the build on severity alone |
+| Suspicious packages | none | **1 false alarm, caused by my fixture**: the test-only package `jest-fake-helper` is a name I made up, and the tool correctly says it does not exist on npm. That is the dependency-confusion signal working, but the label said nothing was planted, so it counts |
+
+Function level: 1 reachable advisory found, 1 missed, 3 correctly dismissed, 2 kept as noise. 12 axios and
+follow-redirects advisories are not labelled, because I couldn't judge them from the advisory text with
+confidence, so they are not scored.
+
+### Earlier projects
+
+The Python projects' numbers are the same as in 0.3.0, so the JavaScript changes did not move anything there.
+`npm-web` was labelled for the first time in this round, after seeing the tool's output, so it is optimistic:
+qs (used by express on every query string) is kept as unknown; `_.pick` is called with fixed keys, so the
+pollution advisory is labelled reachable by name but is not exploitable (wrong); the `res.redirect` and other
+lodash advisories are correctly dismissed.
+
+### Still open
+
+- **Name matches don't check how a function is used**, in Python or JS (`template` without `imports`).
+- **No internal-call table for npm yet.** minimist's `setKey` is the first entry it needs.
+- **npm lockfiles' own dependency lists are not read**, so an unused direct npm dependency is labelled
+  not_found even if another package might use it. Python uses PyPI's lists and says "unknown" there.
+- **Pattern matching, not parsing.** Regex literals containing quotes and code inside template strings can
+  confuse the tokenizer.

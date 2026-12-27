@@ -1,0 +1,3 @@
+{ "name": "js-tools", "version": "1.0.0", "private": true,
+  "dependencies": { "lodash": "4.17.20", "minimist": "1.2.5", "axios": "0.21.0", "moment": "2.29.1" },
+  "devDependencies": { "jest-fake-helper": "1.0.0" } }

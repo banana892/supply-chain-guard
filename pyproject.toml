@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "supply-chain-guard"
-version = "0.3.0"
+version = "0.4.0"
 description = "Checks a project's dependencies for vulnerabilities, suspicious packages and leaked secrets on every pull request."
 readme = "README.md"
 requires-python = ">=3.11"

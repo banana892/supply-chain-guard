@@ -1,0 +1,27 @@
+added_in = "0.4.0"  # added with JavaScript reachability, labels written before running the tool: the fair test
+description = "TypeScript and ES modules: a subpath import, a default-imported CLI parser, destructured require, an unused direct dependency and a package used only by tests."
+
+packages = [
+  ["npm", "lodash", "4.17.20"], ["npm", "minimist", "1.2.5"], ["npm", "axios", "0.21.0"],
+  ["npm", "follow-redirects", "1.13.0"], ["npm", "moment", "2.29.1"], ["npm", "jest-fake-helper", "1.0.0"],
+]
+
+# Written before running the 0.4.0 tool. Expected results are in comments.
+[reachability]
+lodash = "used"            # import template from "lodash/template"
+minimist = "used"          # cli.ts
+axios = "used"             # http.js, destructured require
+follow-redirects = "used"  # axios's Node adapter sends every request through it (expect unknown)
+moment = "unused"          # declared, never imported (expect not_found)
+
+[functions]
+GHSA-35jh-r3h4-6jhm = "reachable"      # template() compiles a template the user passes on the command line
+GHSA-r5fr-rjxr-66jc = "not_reachable"  # needs attacker-chosen options.imports keys; none are passed
+GHSA-29mw-wpgm-hmr9 = "not_reachable"  # toNumber/trim/trimEnd are never called
+GHSA-xxjr-mmjv-4gpg = "not_reachable"  # unset/omit/pullAt are never called
+GHSA-xvch-5gv4-984h = "reachable"      # minimist() parses argv, and setKey runs inside it (expect a miss: internal call)
+GHSA-8hfj-j24r-96c4 = "not_reachable"  # moment is never imported
+GHSA-wc69-rhjr-hc9g = "not_reachable"  # moment is never imported
+
+[suspicious]
+packages = []

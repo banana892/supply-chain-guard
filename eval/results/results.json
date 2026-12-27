@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-27 14:55 UTC",
+  "generated_at": "2026-12-27 17:44 UTC",
   "versions": {
-    "scg": "0.3.0",
+    "scg": "0.4.0",
     "pip_audit": "2.10.1",
     "python": "3.15.3"
   },
@@ -12,7 +12,7 @@
       "description": "Added after the reachability/secret fixes, to test them on unseen code: FastAPI upload service, Pillow opened from uploaded bytes.",
       "packages": 8,
       "advisories": 79,
-      "scg_seconds": 50.09,
+      "scg_seconds": 15.63,
       "scg_status": "complete",
       "scg": {
         "tp": 79,
@@ -33,7 +33,7 @@
         "extras": [],
         "precision": 1.0,
         "recall": 1.0,
-        "seconds": 6.64
+        "seconds": 6.46
       },
       "pip_audit_flat": {
         "tp": 79,
@@ -44,7 +44,7 @@
         "extras": [],
         "precision": 1.0,
         "recall": 1.0,
-        "seconds": 8.25
+        "seconds": 10.43
       },
       "scg_python": {
         "tp": 79,
@@ -792,7 +792,7 @@
       "description": "Flask app: direct imports, an unsafe yaml.full_load call, and direct dependencies only used through Flask.",
       "packages": 7,
       "advisories": 115,
-      "scg_seconds": 24.84,
+      "scg_seconds": 27.31,
       "scg_status": "complete",
       "scg": {
         "tp": 115,
@@ -813,7 +813,7 @@
         "extras": [],
         "precision": 1.0,
         "recall": 1.0,
-        "seconds": 7.13
+        "seconds": 7.34
       },
       "pip_audit_flat": {
         "tp": 115,
@@ -824,7 +824,7 @@
         "extras": [],
         "precision": 1.0,
         "recall": 1.0,
-        "seconds": 5.85
+        "seconds": 6.65
       },
       "scg_python": {
         "tp": 115,
@@ -1891,12 +1891,396 @@
       }
     },
     {
+      "name": "js-tools",
+      "unseen": true,
+      "description": "TypeScript and ES modules: a subpath import, a default-imported CLI parser, destructured require, an unused direct dependency and a package used only by tests.",
+      "packages": 6,
+      "advisories": 38,
+      "scg_seconds": 5.15,
+      "scg_status": "complete",
+      "scg": {
+        "tp": 38,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "misses": [],
+        "extras": [],
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "pip_audit_native": null,
+      "pip_audit_flat": null,
+      "scg_python": null,
+      "reachability": [
+        {
+          "package": "axios",
+          "id": "GHSA-43fc-jf86-j433",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "uses get, named in the advisory",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-jr5f-v2jv-69x6",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "uses get, named in the advisory",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-pmwg-cvhr-8vh7",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "uses get, named in the advisory",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "lodash",
+          "id": "GHSA-r5fr-rjxr-66jc",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "uses template, named in the advisory",
+          "priority": "P1",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-cph5-m8f7-6c5x",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-pf86-5x62-jrwf",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-pjwm-pj3p-43mv",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "lodash",
+          "id": "GHSA-35jh-r3h4-6jhm",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "reachable"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-3p68-rc4w-qgx5",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "uses get, named in the advisory",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-898c-q2cr-xwhg",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "uses get, named in the advisory",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-mmx7-hfxf-jppx",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "uses get, named in the advisory",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "follow-redirects",
+          "id": "GHSA-74fj-2j2h-c42q",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-4w2v-q235-vp99",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-5c9x-8gcm-mpgx",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-fvcv-3m26-pcqx",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-vf2m-468p-8v99",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-wf5p-g6vw-rhxx",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "lodash",
+          "id": "GHSA-29mw-wpgm-hmr9",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "minimist",
+          "id": "GHSA-xvch-5gv4-984h",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of setKey (named in the advisory) was found; the library may still call it internally",
+          "priority": "P2",
+          "function_truth": "reachable"
+        },
+        {
+          "package": "follow-redirects",
+          "id": "GHSA-cxjh-pqwp-8mfp",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "follow-redirects",
+          "id": "GHSA-jchw-25xp-jwwc",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "follow-redirects",
+          "id": "GHSA-pw2r-vq6v-hr8c",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "follow-redirects",
+          "id": "GHSA-r4q5-vmmm-2653",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-3g43-6gmg-66jw",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of address, assertOptions, close, mergeConfig, normalize, transformData (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-6chq-wfr3-2hj9",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of end, function, getHeaders (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-hfxv-24rg-xrqf",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of read (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-j5f8-grm9-p9fc",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of setProxy (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-p92q-9vqr-4j8v",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of removeProxyAuthorization, setProxy (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "moment",
+          "id": "GHSA-8hfj-j24r-96c4",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of moment found in your code (not proof that it is unused; other packages may use it)",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "moment",
+          "id": "GHSA-wc69-rhjr-hc9g",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of moment found in your code (not proof that it is unused; other packages may use it)",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-26pv-57r2-4g6r",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of combineURLs (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-62hf-57xw-28j9",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of FormData, build (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-7q8q-rj6j-mhjq",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of address, close, getUri, slice (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-m7pr-hjqh-92cm",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of close, shouldBypassProxy (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-w9j2-pvgh-6h63",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of processAdminData, redirectToLogin, showAccessDenied, showErrorPage (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-xx6v-rp6x-q39c",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of isURLSameOrigin (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "lodash",
+          "id": "GHSA-xxjr-mmjv-4gpg",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of omit, pullAt, unset (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "axios",
+          "id": "GHSA-xhjh-pmcv-23jw",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of encode (named in the advisory) was found; the library may still call it internally",
+          "priority": "P4",
+          "function_truth": "unlabelled"
+        }
+      ],
+      "suspicious": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "tn": 5,
+        "false_positives": [
+          "jest-fake-helper"
+        ],
+        "missed": [],
+        "other_signals": []
+      },
+      "secrets": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "false_positives": [],
+        "missed": []
+      }
+    },
+    {
       "name": "npm-web",
       "unseen": false,
       "description": "npm lockfile v3: nested and hoisted indirect packages, one planted typosquat with an install script.",
       "packages": 8,
       "advisories": 19,
-      "scg_seconds": 3.8,
+      "scg_seconds": 2.93,
       "scg_status": "complete",
       "scg": {
         "tp": 19,
@@ -1911,7 +2295,179 @@
       "pip_audit_native": null,
       "pip_audit_flat": null,
       "scg_python": null,
-      "reachability": [],
+      "reachability": [
+        {
+          "package": "lodash",
+          "id": "GHSA-p6mc-m468-83gw",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "uses pick, named in the advisory",
+          "priority": "P1",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "minimist",
+          "id": "GHSA-xvch-5gv4-984h",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "minimist",
+          "id": "GHSA-xvch-5gv4-984h",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "lodahs",
+          "id": "GHSA-hm6q-r2jc-cpqh",
+          "truth": "unused",
+          "label": "reachable",
+          "reason": "malicious package: its code can run when it is installed, whether or not you import it",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "lodash",
+          "id": "GHSA-35jh-r3h4-6jhm",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "body-parser",
+          "id": "GHSA-27r3-jxmh-p828",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "body-parser",
+          "id": "GHSA-qwcr-r2fm-qrc7",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "qs",
+          "id": "GHSA-hrpp-h998-j3pp",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "reachable"
+        },
+        {
+          "package": "lodahs",
+          "id": "MAL-2025-25502",
+          "truth": "unused",
+          "label": "reachable",
+          "reason": "malicious package: its code can run when it is installed, whether or not you import it",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "lodash",
+          "id": "GHSA-29mw-wpgm-hmr9",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "minimist",
+          "id": "GHSA-vh95-rmgr-6w4m",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "minimist",
+          "id": "GHSA-vh95-rmgr-6w4m",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "qs",
+          "id": "GHSA-4mjr-xmp4-gh2g",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "qs",
+          "id": "GHSA-6rw7-vpxm-498p",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "lodash",
+          "id": "GHSA-r5fr-rjxr-66jc",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of template (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "body-parser",
+          "id": "GHSA-v422-hmwv-36x6",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "express",
+          "id": "GHSA-rv95-896h-c2vc",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of location, redirect (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "lodash",
+          "id": "GHSA-xxjr-mmjv-4gpg",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of omit, pullAt, unset (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "express",
+          "id": "GHSA-qw6h-vgh9-j6wx",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of redirect (named in the advisory) was found; the library may still call it internally",
+          "priority": "P4",
+          "function_truth": "not_reachable"
+        }
+      ],
       "suspicious": {
         "tp": 1,
         "fp": 0,
@@ -1937,7 +2493,7 @@
       "description": "Poetry project: indirect dependencies exist only in poetry.lock.",
       "packages": 7,
       "advisories": 68,
-      "scg_seconds": 18.54,
+      "scg_seconds": 11.92,
       "scg_status": "complete",
       "scg": {
         "tp": 68,
@@ -1959,7 +2515,7 @@
         "extras": [],
         "precision": 1.0,
         "recall": 1.0,
-        "seconds": 5.67
+        "seconds": 5.52
       },
       "scg_python": {
         "tp": 68,
@@ -2604,11 +3160,11 @@
     },
     {
       "name": "requests-client",
-      "unseen": true,
+      "unseen": false,
       "description": "Added after the 0.3.0 fixes: requests through a Session, a legitimate digit-suffix package, and TLS packages that are installed but unused.",
       "packages": 8,
       "advisories": 36,
-      "scg_seconds": 5.37,
+      "scg_seconds": 4.08,
       "scg_status": "complete",
       "scg": {
         "tp": 36,
@@ -2629,7 +3185,7 @@
         "extras": [],
         "precision": 1.0,
         "recall": 1.0,
-        "seconds": 6.77
+        "seconds": 5.15
       },
       "pip_audit_flat": {
         "tp": 36,
@@ -2640,7 +3196,7 @@
         "extras": [],
         "precision": 1.0,
         "recall": 1.0,
-        "seconds": 7.21
+        "seconds": 5.43
       },
       "scg_python": {
         "tp": 36,
@@ -3005,7 +3561,7 @@
       "description": "Planted typosquats and an internal-looking name among legitimate packages; fake secrets and look-alike decoys.",
       "packages": 12,
       "advisories": 9,
-      "scg_seconds": 8.52,
+      "scg_seconds": 6.74,
       "scg_status": "complete",
       "scg": {
         "tp": 9,
@@ -3026,7 +3582,7 @@
         "extras": [],
         "precision": 1.0,
         "recall": 1.0,
-        "seconds": 12.02
+        "seconds": 6.75
       },
       "pip_audit_flat": {
         "tp": 9,
@@ -3037,7 +3593,7 @@
         "extras": [],
         "precision": 1.0,
         "recall": 1.0,
-        "seconds": 8.47
+        "seconds": 6.79
       },
       "scg_python": {
         "tp": 9,
@@ -3075,7 +3631,7 @@
       "description": "Reachability edge cases: aliased import with a different import name, a dynamic plugin loader, a package used only in tests.",
       "packages": 5,
       "advisories": 95,
-      "scg_seconds": 4.58,
+      "scg_seconds": 4.32,
       "scg_status": "complete",
       "scg": {
         "tp": 95,
@@ -3096,7 +3652,7 @@
         "extras": [],
         "precision": 1.0,
         "recall": 1.0,
-        "seconds": 4.64
+        "seconds": 5.29
       },
       "pip_audit_flat": {
         "tp": 95,
@@ -3107,7 +3663,7 @@
         "extras": [],
         "precision": 1.0,
         "recall": 1.0,
-        "seconds": 5.02
+        "seconds": 4.85
       },
       "scg_python": {
         "tp": 95,
@@ -3996,7 +4552,7 @@
   ],
   "totals": {
     "scg": {
-      "tp": 421,
+      "tp": 459,
       "fp": 0,
       "fn": 0,
       "duplicates": 0,
@@ -4035,12 +4591,13 @@
         "flask-app",
         "npm-web",
         "poetry-service",
+        "requests-client",
         "secrets-squats",
         "tricky-reach"
       ],
       "reachability": {
-        "tp": 17,
-        "fp": 3,
+        "tp": 25,
+        "fp": 7,
         "fn": 0,
         "tn": 1,
         "recall": 1.0,
@@ -4137,6 +4694,48 @@
             "findings": 12
           },
           {
+            "project": "npm-web",
+            "package": "body-parser",
+            "truth": "used",
+            "verdict": "unknown",
+            "findings": 3
+          },
+          {
+            "project": "npm-web",
+            "package": "express",
+            "truth": "used",
+            "verdict": "imported",
+            "findings": 2
+          },
+          {
+            "project": "npm-web",
+            "package": "lodahs",
+            "truth": "unused",
+            "verdict": "imported",
+            "findings": 2
+          },
+          {
+            "project": "npm-web",
+            "package": "lodash",
+            "truth": "used",
+            "verdict": "imported",
+            "findings": 5
+          },
+          {
+            "project": "npm-web",
+            "package": "minimist",
+            "truth": "unused",
+            "verdict": "unknown",
+            "findings": 4
+          },
+          {
+            "project": "npm-web",
+            "package": "qs",
+            "truth": "used",
+            "verdict": "unknown",
+            "findings": 3
+          },
+          {
             "project": "poetry-service",
             "package": "cryptography",
             "truth": "used",
@@ -4157,80 +4756,6 @@
             "verdict": "unknown",
             "findings": 10
           },
-          {
-            "project": "tricky-reach",
-            "package": "lxml",
-            "truth": "unused",
-            "verdict": "unknown",
-            "findings": 4
-          },
-          {
-            "project": "tricky-reach",
-            "package": "pillow",
-            "truth": "used",
-            "verdict": "imported",
-            "findings": 73
-          },
-          {
-            "project": "tricky-reach",
-            "package": "python-jose",
-            "truth": "used",
-            "verdict": "imported",
-            "findings": 3
-          },
-          {
-            "project": "tricky-reach",
-            "package": "pyyaml",
-            "truth": "unused",
-            "verdict": "unknown",
-            "findings": 2
-          },
-          {
-            "project": "tricky-reach",
-            "package": "urllib3",
-            "truth": "used",
-            "verdict": "unknown",
-            "findings": 13
-          }
-        ],
-        "functions": {
-          "dismissed_correct": 22,
-          "dismissed_wrong": 0,
-          "kept_reachable": 17,
-          "kept_noise": 30,
-          "unclear": 11,
-          "unlabelled": 0,
-          "total": 80,
-          "wrongly_dismissed": []
-        }
-      },
-      "suspicious": {
-        "tp": 6,
-        "fp": 0,
-        "fn": 0,
-        "tn": 40,
-        "precision": 1.0,
-        "recall": 1.0
-      },
-      "secrets": {
-        "tp": 10,
-        "fp": 0,
-        "fn": 0,
-        "precision": 1.0,
-        "recall": 1.0
-      }
-    },
-    "unseen": {
-      "projects": [
-        "requests-client"
-      ],
-      "reachability": {
-        "tp": 4,
-        "fp": 2,
-        "fn": 0,
-        "tn": 0,
-        "recall": 1.0,
-        "packages": [
           {
             "project": "requests-client",
             "package": "certifi",
@@ -4272,33 +4797,144 @@
             "truth": "used",
             "verdict": "unknown",
             "findings": 12
+          },
+          {
+            "project": "tricky-reach",
+            "package": "lxml",
+            "truth": "unused",
+            "verdict": "unknown",
+            "findings": 4
+          },
+          {
+            "project": "tricky-reach",
+            "package": "pillow",
+            "truth": "used",
+            "verdict": "imported",
+            "findings": 73
+          },
+          {
+            "project": "tricky-reach",
+            "package": "python-jose",
+            "truth": "used",
+            "verdict": "imported",
+            "findings": 3
+          },
+          {
+            "project": "tricky-reach",
+            "package": "pyyaml",
+            "truth": "unused",
+            "verdict": "unknown",
+            "findings": 2
+          },
+          {
+            "project": "tricky-reach",
+            "package": "urllib3",
+            "truth": "used",
+            "verdict": "unknown",
+            "findings": 13
           }
         ],
         "functions": {
-          "dismissed_correct": 0,
+          "dismissed_correct": 26,
           "dismissed_wrong": 0,
-          "kept_reachable": 3,
-          "kept_noise": 1,
-          "unclear": 0,
+          "kept_reachable": 21,
+          "kept_noise": 34,
+          "unclear": 11,
           "unlabelled": 0,
-          "total": 4,
+          "total": 92,
           "wrongly_dismissed": []
         }
       },
       "suspicious": {
-        "tp": 0,
+        "tp": 6,
         "fp": 0,
         "fn": 0,
-        "tn": 8,
-        "precision": null,
+        "tn": 48,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "secrets": {
+        "tp": 12,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.923,
+        "recall": 1.0
+      }
+    },
+    "unseen": {
+      "projects": [
+        "js-tools"
+      ],
+      "reachability": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "tn": 1,
+        "recall": 1.0,
+        "packages": [
+          {
+            "project": "js-tools",
+            "package": "axios",
+            "truth": "used",
+            "verdict": "imported",
+            "findings": 26
+          },
+          {
+            "project": "js-tools",
+            "package": "follow-redirects",
+            "truth": "used",
+            "verdict": "unknown",
+            "findings": 5
+          },
+          {
+            "project": "js-tools",
+            "package": "lodash",
+            "truth": "used",
+            "verdict": "imported",
+            "findings": 4
+          },
+          {
+            "project": "js-tools",
+            "package": "minimist",
+            "truth": "used",
+            "verdict": "imported",
+            "findings": 1
+          },
+          {
+            "project": "js-tools",
+            "package": "moment",
+            "truth": "unused",
+            "verdict": "not imported",
+            "findings": 2
+          }
+        ],
+        "functions": {
+          "dismissed_correct": 3,
+          "dismissed_wrong": 1,
+          "kept_reachable": 1,
+          "kept_noise": 2,
+          "unclear": 0,
+          "unlabelled": 12,
+          "total": 19,
+          "wrongly_dismissed": [
+            "minimist GHSA-xvch-5gv4-984h"
+          ]
+        }
+      },
+      "suspicious": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "tn": 5,
+        "precision": 0.0,
         "recall": null
       },
       "secrets": {
-        "tp": 2,
-        "fp": 1,
+        "tp": 0,
+        "fp": 0,
         "fn": 0,
-        "precision": 0.667,
-        "recall": 1.0
+        "precision": null,
+        "recall": null
       }
     }
   }
