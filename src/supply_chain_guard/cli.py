@@ -8,6 +8,8 @@ from .cache import JsonCache
 from .discover import collect
 from .models import ScanResult
 from .osv import OSVClient
+from .policy import POLICY_FILE, PolicyError, Verdict, evaluate, load_policy
+from .prmode import BaseRefError, base_tree, only_new
 from .reports import to_cyclonedx, to_html, to_json, to_sarif
 from .scan import scan
 from .suspicious import RegistryClient
@@ -74,6 +76,12 @@ def main(argv: list[str] | None = None) -> int:
     scan_cmd.add_argument("--cache-dir", type=Path, help="default: ~/.cache/supply-chain-guard")
     scan_cmd.add_argument("--no-cache", action="store_true")
     scan_cmd.add_argument("--no-registry", action="store_true", help="skip PyPI/npm metadata lookups")
+    scan_cmd.add_argument(
+        "--policy", type=Path, help=f"policy file (default: {POLICY_FILE} in the scanned folder)"
+    )
+    scan_cmd.add_argument(
+        "--base-ref", metavar="REF", help="PR mode: report only issues not present at this git ref"
+    )
     args = parser.parse_args(argv)
 
     if not args.path.is_dir():
@@ -92,13 +100,36 @@ def main(argv: list[str] | None = None) -> int:
             print(f"warning: {w}", file=sys.stderr)
         return EXIT_OK
 
+    policy_path = args.policy or (args.path / POLICY_FILE)
+    try:
+        policy = load_policy(policy_path if (args.policy or policy_path.is_file()) else None)
+    except PolicyError as e:
+        print(f"policy error: {e}", file=sys.stderr)
+        return EXIT_USAGE
+
     cache = JsonCache(args.cache_dir, enabled=not args.no_cache)
-    result = scan(args.path, OSVClient(cache), RegistryClient(cache), use_registry=not args.no_registry)
+
+    def run(path: Path):
+        return scan(path, OSVClient(cache), RegistryClient(cache), use_registry=not args.no_registry)
+
+    result = run(args.path)
+    unused = evaluate(result, policy).unused  # judged on the full scan, not the PR-filtered one
+    if args.base_ref:
+        try:
+            with base_tree(args.path, args.base_ref) as base_path:
+                base = run(base_path)
+        except BaseRefError as e:
+            print(f"cannot read base ref {args.base_ref!r}: {e}", file=sys.stderr)
+            return EXIT_USAGE
+        result = only_new(result, base, policy)
+    verdict = evaluate(result, policy)
+    verdict.unused = unused
+
     builders = {
-        "json": lambda: json.dumps(to_json(result), indent=2),
-        "sarif": lambda: json.dumps(to_sarif(result, args.path), indent=2),
+        "json": lambda: json.dumps(to_json(result, verdict), indent=2),
+        "sarif": lambda: json.dumps(to_sarif(result, args.path, verdict), indent=2),
         "sbom": lambda: json.dumps(to_cyclonedx(result, args.path), indent=2),
-        "html": lambda: to_html(result, args.path),
+        "html": lambda: to_html(result, args.path, verdict),
     }
     to_stdout = False
     for flag, build in builders.items():
@@ -110,10 +141,25 @@ def main(argv: list[str] | None = None) -> int:
             Path(target).write_text(build() + "\n", encoding="utf-8")
     if not to_stdout:
         _print_result(result)
-    # Until a policy file exists (stage 7): fail on vulnerabilities, secrets and medium/high suspicions.
-    if result.findings or result.secrets or any(x.severity != "low" for x in result.suspicious):
+        _print_verdict(verdict)
+    if verdict.violations:
         return EXIT_FINDINGS
-    return EXIT_OK if result.complete else EXIT_INCOMPLETE
+    return EXIT_INCOMPLETE if verdict.incomplete else EXIT_OK
+
+
+def _print_verdict(v: Verdict) -> None:
+    for key, ig in v.ignored.items():
+        print(f"IGNORED     {key}  until {ig.expires}: {ig.reason}")
+    for ig in v.unused:
+        print(f"note: ignore for {ig.describe()} matched nothing; consider removing it")
+    if v.violations:
+        print(f"\nPOLICY: FAIL ({len(v.violations)} violation(s))")
+        for msg in v.violations:
+            print(f"  - {msg}")
+    elif v.incomplete:
+        print("\nPOLICY: FAIL (scan incomplete)")
+    else:
+        print("\nPOLICY: PASS")
 
 
 if __name__ == "__main__":

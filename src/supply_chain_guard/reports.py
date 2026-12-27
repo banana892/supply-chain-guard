@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from .models import Dependency, Finding, ScanResult
+from .policy import Verdict, finding_key, secret_key, suspicion_key
 
 TOOL = "supply-chain-guard"
 TOOL_URL = "https://github.com/"  # replaced by the repo URL once published
@@ -47,7 +48,7 @@ def status(r: ScanResult) -> str:
 # ---------- JSON ----------
 
 
-def to_json(r: ScanResult) -> dict:
+def to_json(r: ScanResult, verdict: Verdict | None = None) -> dict:
     def finding(f: Finding) -> dict:
         return {
             **asdict(f.dependency),
@@ -81,6 +82,21 @@ def to_json(r: ScanResult) -> dict:
         "warnings": r.warnings,
         "errors": r.errors,
         "notes": r.notes,
+        "policy": _verdict_json(verdict),
+    }
+
+
+def _verdict_json(v: Verdict | None) -> dict | None:
+    if v is None:
+        return None
+    return {
+        "passed": v.passed,
+        "violations": v.violations,
+        "incomplete_fails": v.incomplete,
+        "ignored": [
+            {"key": k, "reason": i.reason, "expires": i.expires.isoformat()} for k, i in v.ignored.items()
+        ],
+        "unused_ignores": [i.describe() for i in v.unused],
     }
 
 
@@ -177,9 +193,10 @@ def _fingerprint(*parts: str) -> str:
     return hashlib.sha256("|".join(parts).encode()).hexdigest()[:32]
 
 
-def to_sarif(r: ScanResult, root: Path) -> dict:
+def to_sarif(r: ScanResult, root: Path, verdict: Verdict | None = None) -> dict:
     rules: dict[str, dict] = {}
     results = []
+    keys: list[str] = []
     lines: dict = {}
 
     def rule(rule_id: str, short: str, help_text: str, sec: str | None = None, url: str | None = None) -> int:
@@ -218,6 +235,7 @@ def to_sarif(r: ScanResult, root: Path) -> dict:
             "locations": [_location(d.source, _line_of(root, d.source, d.name, lines))],
             "partialFingerprints": {"scg/v1": _fingerprint(vid, d.ecosystem, d.name, d.version or "")},
         }
+        keys.append(finding_key(f))
         if f.reachability and f.reachability.evidence:
             related = []
             for i, ev in enumerate(f.reachability.evidence[:10]):
@@ -242,6 +260,7 @@ def to_sarif(r: ScanResult, root: Path) -> dict:
                 "partialFingerprints": {"scg/v1": _fingerprint(rid, d.ecosystem, d.name, d.version or "")},
             }
         )
+        keys.append(suspicion_key(x))
 
     for s in r.secrets:
         rid = f"scg/secret/{s.rule}"
@@ -263,6 +282,13 @@ def to_sarif(r: ScanResult, root: Path) -> dict:
                 "partialFingerprints": {"scg/v1": s.fingerprint},
             }
         )
+        keys.append(secret_key(s))
+
+    # Policy ignores become SARIF suppressions: still visible, but marked as accepted with the reason.
+    for res, key in zip(results, keys, strict=True):
+        if verdict and key in verdict.ignored:
+            ig = verdict.ignored[key]
+            res["suppressions"] = [{"kind": "external", "justification": f"{ig.reason} (until {ig.expires})"}]
 
     notifications = [{"level": "error", "message": {"text": m}} for m in r.warnings + r.errors]
     return {
@@ -317,7 +343,7 @@ def _e(x) -> str:
     return html.escape(str(x), quote=True)
 
 
-def to_html(r: ScanResult, root: Path) -> str:
+def to_html(r: ScanResult, root: Path, verdict: Verdict | None = None) -> str:
     vulnerable = len({f.dependency for f in r.findings})
     if not r.complete:
         banner = ("bad", "Scan INCOMPLETE: some packages could not be checked. This is not a clean result.")
@@ -353,6 +379,16 @@ def to_html(r: ScanResult, root: Path) -> str:
     ]
     unchecked = [f"<li><code>{_e(d.name)}</code>: {_e(why)}</li>" for d, why in r.unchecked]
     problems = [f"<li>{_e(m)}</li>" for m in r.warnings + r.errors + r.notes]
+    policy = ""
+    if verdict:
+        state = "ok" if verdict.passed else "bad"
+        label = "Policy: PASS" if verdict.passed else f"Policy: FAIL ({len(verdict.violations)} violation(s))"
+        items = "".join(f"<li>{_e(m)}</li>" for m in verdict.violations)
+        items += "".join(
+            f"<li class='muted'>Ignored {_e(k)} until {_e(i.expires)}: {_e(i.reason)}</li>"
+            for k, i in verdict.ignored.items()
+        )
+        policy = f"<div class='banner {state}'>{_e(label)}</div>" + (f"<ul>{items}</ul>" if items else "")
 
     def table(head: list[str], body: list[str], empty: str) -> str:
         if not body:
@@ -373,6 +409,7 @@ def to_html(r: ScanResult, root: Path) -> str:
 <h1>Supply Chain Guard report</h1>
 <div class="muted">{_e(root.resolve().name)} &middot; {_e(_now())} &middot; {TOOL} {_e(TOOL_VERSION)}</div>
 <div class="banner {banner[0]}" role="status">{_e(banner[1])}</div>
+{policy}
 <div class="stats">{"".join(f"<div class='stat'><b>{_e(v)}</b>{_e(k)}</div>" for k, v in stats)}</div>
 <h2>Vulnerabilities, highest risk first</h2>
 {table(["Score", "Package", "Advisory", "Reachability", "Fix"], rows, "No known vulnerabilities in the checked packages.")}

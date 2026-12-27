@@ -20,6 +20,7 @@ VULN = {
     "modified": "2024-01-01T00:00:00Z",
     "aliases": ["CVE-0000-0001"],
     "summary": "Fake advisory used in tests",
+    "database_specific": {"severity": "CRITICAL"},  # high enough to fail the default policy
 }
 
 
