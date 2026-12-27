@@ -19,10 +19,21 @@ class Reachability:
 
 
 @dataclass
+class Score:
+    total: int  # 0-100
+    priority: str  # P1 (act now) .. P4
+    severity: str | None  # CRITICAL / HIGH / MEDIUM / LOW, None if the advisory has none
+    cvss: float | None  # CVSS v3 base score when the advisory has a v3 vector
+    fixed_version: str | None
+    reasons: list[str]  # one line per component of the total
+
+
+@dataclass
 class Finding:
     dependency: Dependency
     vuln: dict  # the OSV record as returned by the API
     reachability: Reachability | None = None
+    score: Score | None = None
 
 
 @dataclass
