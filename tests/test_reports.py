@@ -180,3 +180,15 @@ def test_cli_writes_several_formats_in_one_run(tmp_path, monkeypatch, capsys):
     main(["scan", str(tmp_path), "--no-cache", "--no-registry", *args])
     assert all(p.stat().st_size > 100 for p in files.values())
     assert "dependencies" in capsys.readouterr().out  # text summary still printed when nothing goes to stdout
+
+
+def test_html_marks_ignored_items(tmp_path):
+    from datetime import date
+
+    from supply_chain_guard.policy import Ignore, Verdict
+
+    r = make_result(tmp_path)
+    ig = Ignore("Only talks to our own HTTPS API", date(2027, 3, 31), id="GHSA-fake-0001")
+    page = to_html(r, tmp_path, Verdict(ignored={"vuln:PyPI:requests:GHSA-fake-0001": ig}))
+    assert "class='ignored'" in page and "Only talks to our own HTTPS API" in page
+    assert page.count("class='ignored'") == 1

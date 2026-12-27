@@ -336,6 +336,7 @@ tr:last-child td{border-bottom:0}code{font:13px ui-monospace,SFMono-Regular,Menl
 .P1{background:var(--p1)}.P2{background:var(--p2)}.P3{background:var(--p3)}.P4{background:var(--p4)}
 .high{background:var(--p1)}.medium{background:var(--p3)}.low{background:var(--p4)}
 details summary{cursor:pointer;color:var(--muted);font-size:13px}ul.why{margin:6px 0 0;padding-left:18px}
+td code{white-space:nowrap}.scroll{overflow-x:auto}tr.ignored td{opacity:.6}.ign{background:var(--p4)}
 """
 
 
@@ -354,29 +355,47 @@ def to_html(r: ScanResult, root: Path, verdict: Verdict | None = None) -> str:
     else:
         banner = ("ok", "Scan complete: no known vulnerabilities, suspicious packages or secrets found.")
 
+    ignored = verdict.ignored if verdict else {}
+
+    def ign(key: str) -> tuple[str, str]:
+        """(row class, note) for an item a policy ignore accepts."""
+        if key not in ignored:
+            return "", ""
+        i = ignored[key]
+        return (
+            " class='ignored'",
+            f"<br><span class='badge ign'>ignored</span> <span class='muted'>until {_e(i.expires)}: {_e(i.reason)}</span>",
+        )
+
     rows = []
     for f in r.findings:
         d, sc, rc = f.dependency, f.score, f.reachability
+        cls, note = ign(finding_key(f))
         why = "".join(f"<li>{_e(x)}</li>" for x in (sc.reasons if sc else []))
         ev = f"<br><code>{_e(', '.join(rc.evidence[:5]))}</code>" if rc and rc.evidence else ""
         rows.append(
-            f"<tr><td><span class='badge {_e(sc.priority)}'>{_e(sc.priority)}</span> {sc.total}</td>"
+            f"<tr{cls}><td><span class='badge {_e(sc.priority)}'>{_e(sc.priority)}</span> {sc.total}</td>"
             f"<td><code>{_e(d.name)} {_e(d.version)}</code><br><span class='muted'>{_e(d.ecosystem)}, "
             f"{'direct' if d.direct else 'indirect'}</span></td>"
             f"<td><a href='{_e(advisory_url(f.vuln['id']))}'>{_e(f.vuln['id'])}</a><br>{_e(f.vuln.get('summary', ''))}"
-            f"<details><summary>why this score</summary><ul class='why'>{why}</ul></details></td>"
+            f"{note}<details><summary>why this score</summary><ul class='why'>{why}</ul></details></td>"
             f"<td><b>{_e(rc.status if rc else 'unknown')}</b><br><span class='muted'>{_e(rc.reason if rc else '')}"
             f"</span>{ev}</td><td>{_e(sc.fixed_version or '-')}</td></tr>"
         )
-    sus = [
-        f"<tr><td><span class='badge {_e(x.severity)}'>{_e(x.severity)}</span></td><td><code>{_e(x.dependency.name)}"
-        f" {_e(x.dependency.version or '')}</code></td><td>{_e(x.kind)}</td><td>{_e(x.reason)}</td></tr>"
-        for x in r.suspicious
-    ]
-    sec = [
-        f"<tr><td><code>{_e(s.file)}:{s.line}</code></td><td>{_e(s.rule)}</td><td><code>{_e(s.masked)}</code></td></tr>"
-        for s in r.secrets
-    ]
+    sus = []
+    for x in r.suspicious:
+        cls, note = ign(suspicion_key(x))
+        sus.append(
+            f"<tr{cls}><td><span class='badge {_e(x.severity)}'>{_e(x.severity)}</span></td><td><code>{_e(x.dependency.name)}"
+            f" {_e(x.dependency.version or '')}</code></td><td>{_e(x.kind)}</td><td>{_e(x.reason)}{note}</td></tr>"
+        )
+    sec = []
+    for x in r.secrets:
+        cls, note = ign(secret_key(x))
+        sec.append(
+            f"<tr{cls}><td><code>{_e(x.file)}:{x.line}</code></td><td>{_e(x.rule)}</td>"
+            f"<td><code>{_e(x.masked)}</code>{note}</td></tr>"
+        )
     unchecked = [f"<li><code>{_e(d.name)}</code>: {_e(why)}</li>" for d, why in r.unchecked]
     problems = [f"<li>{_e(m)}</li>" for m in r.warnings + r.errors + r.notes]
     policy = ""
@@ -393,7 +412,7 @@ def to_html(r: ScanResult, root: Path, verdict: Verdict | None = None) -> str:
     def table(head: list[str], body: list[str], empty: str) -> str:
         if not body:
             return f"<p class='muted'>{_e(empty)}</p>"
-        return f"<table><tr>{''.join(f'<th>{h}</th>' for h in head)}</tr>{''.join(body)}</table>"
+        return f"<div class='scroll'><table><tr>{''.join(f'<th>{h}</th>' for h in head)}</tr>{''.join(body)}</table></div>"
 
     stats = [
         ("Dependencies", len(r.dependencies)),
