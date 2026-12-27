@@ -17,7 +17,7 @@ from .models import Dependency, Finding, ScanResult
 from .policy import Verdict, finding_key, secret_key, suspicion_key
 
 TOOL = "supply-chain-guard"
-TOOL_URL = "https://github.com/"  # replaced by the repo URL once published
+TOOL_URL = "https://github.com/banana892/supply-chain-guard"
 try:
     TOOL_VERSION = version(TOOL)
 except PackageNotFoundError:

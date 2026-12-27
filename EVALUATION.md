@@ -96,7 +96,7 @@ All 6 planted names were flagged (`reqeusts`, `urlib3`, `numpyy`, `python-flask`
 
 ### Secrets
 
-All 7 fake secrets were found. There was one false alarm, on the decoy `GITHUB_TOKEN_ENV = "GITHUB_TOKEN_VALUE"`:
+All 7 fake secrets were found. There was one false alarm, on a decoy line in `settings.py` whose quoted value is just an upper-case variable name (`GITHUB_TOKEN_VALUE`):
 an all-caps name like this is a variable name, not a value, but the generic rule's entropy check let it through.
 Precision 0.88, recall 1.00. Every reported secret was masked.
 
