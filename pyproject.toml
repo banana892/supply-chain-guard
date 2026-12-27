@@ -13,6 +13,7 @@ dependencies = ["packaging>=23"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5", "jsonschema>=4.18", "pyyaml>=6"]
+eval = ["pip-audit==2.10.1"]
 
 [project.scripts]
 scg = "supply_chain_guard.cli:main"
@@ -26,3 +27,4 @@ select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/supply_chain_guard/reports.py" = ["E501"]  # HTML/CSS template strings
+"eval/run_eval.py" = ["E501"]  # Markdown table templates

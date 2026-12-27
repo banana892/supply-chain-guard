@@ -1,0 +1,16 @@
+description = "Planted typosquats and an internal-looking name among legitimate packages; fake secrets and look-alike decoys."
+
+packages = [
+  ["PyPI", "requests", "2.31.0"], ["PyPI", "reqeusts", "2.31.0"], ["PyPI", "urlib3", "2.0.7"],
+  ["PyPI", "numpyy", "1.26.0"], ["PyPI", "python-flask", "1.0.0"], ["PyPI", "acme-billing-internal", "1.4.2"],
+  ["PyPI", "python-dateutil", "2.9.0"], ["PyPI", "boto3", "1.34.0"], ["PyPI", "pydantic", "2.5.0"],
+  ["PyPI", "djangorestframework", "3.14.0"], ["PyPI", "typing-extensions", "4.9.0"],
+  ["PyPI", "elasticsearch8", "8.11.0"],
+]
+
+# Planted on purpose. Everything else in `packages` is legitimate (elasticsearch8 included).
+[suspicious]
+packages = ["reqeusts", "urlib3", "numpyy", "python-flask", "acme-billing-internal"]
+
+# Secrets are the {{FAKE:...}} markers in *.tmpl files, filled with random fake values at evaluation time.
+# Every other line, including the look-alikes in settings.py.tmpl, is a decoy.

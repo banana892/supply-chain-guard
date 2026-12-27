@@ -1,0 +1,47 @@
+description = "Reachability edge cases: aliased import with a different import name, a dynamic plugin loader, a package used only in tests."
+
+packages = [
+  ["PyPI", "pillow", "8.0.0"], ["PyPI", "pyyaml", "5.3"], ["PyPI", "urllib3", "1.24.1"],
+  ["PyPI", "python-jose", "3.0.0"], ["PyPI", "lxml", "4.6.2"],
+]
+
+[reachability]
+pillow = "used"
+python-jose = "used"
+urllib3 = "used"    # loaded by the plugin loader from plugins.json
+pyyaml = "unused"   # only in tests/, which do not ship
+lxml = "unused"
+
+# Advisories where the tool said "imported, but the named function is not called".
+# Hand-judged from each advisory's summary, for this code: Img.open(path) on an untrusted file, then thumbnail().
+# Image.open picks a decoder from the file's contents, so any registered decoder is reachable.
+# One annotator; "unclear" rows are left out of the score.
+[functions]
+GHSA-5x8w-8jj5-q52h = "reachable"      # FPX decoder via Image.open
+GHSA-w889-685w-c8fh = "reachable"      # EPS opened and loaded via Ghostscript
+GHSA-62p4-gmf7-7g93 = "reachable"      # McIdas decoder via Image.open
+GHSA-9v9v-9qvf-h2hj = "reachable"      # WMF/EMF via Image.open (Windows builds)
+GHSA-q45j-58j2-45rg = "reachable"      # TIFF decoder
+GHSA-4558-3h8r-v8xp = "reachable"      # palette raw modes used by TIFF/BMP decoders
+GHSA-wqgw-9xfh-qf2g = "reachable"      # TIFF/EXIF IFD parsing on open
+GHSA-xgh8-jp6q-p5x8 = "reachable"      # XBM ReDoS during Image.open
+GHSA-g842-9rc4-69pw = "unclear"        # Spider seek: depends on whether open seeks
+GHSA-4rm8-3hmm-39fg = "unclear"        # vague: "native integer operations"
+GHSA-27h8-gf7j-v5hc = "not_reachable"  # rank filters, not used
+GHSA-xj96-63gp-2gmr = "not_reachable"  # RankFilter, not used
+GHSA-3j72-p6qg-6xp7 = "not_reachable"  # TarIO helper, not used
+GHSA-58r4-6rv3-gfh8 = "not_reachable"  # ImageMorph, not used
+GHSA-5x94-69rx-g8h2 = "not_reachable"  # FontFile.compile, not used
+GHSA-6r8x-57c9-28j4 = "not_reachable"  # paste/crop with attacker coordinates, not used
+GHSA-9hw9-ch79-4vh6 = "not_reachable"  # ImageCms, not used
+GHSA-f2g6-542v-9j58 = "not_reachable"  # PDF writing
+GHSA-jg86-v3jv-hrpm = "not_reachable"  # PDF save_all
+GHSA-jjj6-mw9f-p565 = "not_reachable"  # PdfParser (PDF append)
+GHSA-mrfp-p49p-3hf2 = "not_reachable"  # PDF append
+GHSA-254f-3936-288h = "not_reachable"  # PdfParser
+GHSA-pchr-8j38-3x4p = "not_reachable"  # TIFF encoder; the code never saves
+GHSA-fj7v-r99m-22gq = "not_reachable"  # TGA encoder; the code never saves
+GHSA-phj9-mv4w-65pm = "not_reachable"  # GdImageFile is not registered with Image.open
+GHSA-4x4j-2g7c-83w6 = "not_reachable"  # ImageShow, not used
+GHSA-p8hx-v2p6-rp84 = "not_reachable"  # needs seek() to later frames; the code never seeks
+GHSA-vx6w-vv9f-6gvg = "not_reachable"  # needs EPS load(scale=...)

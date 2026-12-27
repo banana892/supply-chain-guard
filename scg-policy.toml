@@ -1,0 +1,5 @@
+# Policy for scanning this repository itself (the self-scan workflow).
+
+[scan]
+# Evaluation fixtures pin old, vulnerable versions and planted typosquats on purpose.
+exclude = ["eval/projects"]

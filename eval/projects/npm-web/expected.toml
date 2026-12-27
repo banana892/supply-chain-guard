@@ -1,0 +1,10 @@
+description = "npm lockfile v3: nested and hoisted indirect packages, one planted typosquat with an install script."
+
+packages = [
+  ["npm", "express", "4.16.0"], ["npm", "body-parser", "1.18.2"], ["npm", "qs", "6.5.1"],
+  ["npm", "lodash", "4.17.15"], ["npm", "lodahs", "1.0.0"], ["npm", "mkdirp", "0.5.1"],
+  ["npm", "minimist", "0.0.8"], ["npm", "minimist", "1.2.0"],
+]
+
+[suspicious]
+packages = ["lodahs"]  # fake name, one swap away from lodash

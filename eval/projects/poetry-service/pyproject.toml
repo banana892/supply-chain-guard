@@ -1,0 +1,10 @@
+[tool.poetry]
+name = "poetry-service"
+version = "0.1.0"
+description = "Evaluation fixture"
+authors = ["Evaluation <eval@example.invalid>"]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+django = "3.2.0"
+cryptography = "3.3.1"

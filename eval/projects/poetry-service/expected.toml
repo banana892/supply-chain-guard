@@ -1,0 +1,52 @@
+description = "Poetry project: indirect dependencies exist only in poetry.lock."
+
+packages = [
+  ["PyPI", "django", "3.2.0"], ["PyPI", "cryptography", "3.3.1"], ["PyPI", "asgiref", "3.3.1"],
+  ["PyPI", "sqlparse", "0.4.1"], ["PyPI", "pytz", "2021.1"], ["PyPI", "cffi", "1.14.5"],
+  ["PyPI", "pycparser", "2.20"],
+]
+
+[reachability]
+django = "used"
+cryptography = "used"
+asgiref = "used"     # Django's request handling
+sqlparse = "unused"  # only Django's ORM debug/formatting paths; this view does not touch the database
+pytz = "used"
+cffi = "used"        # cryptography's bindings
+pycparser = "unused" # build-time only
+
+# Advisories where the tool said "imported, but the named function is not called". Hand-judged from each
+# summary for this code (Fernet encryption of the request body in a Django view; no ORM, templates, GeoDjango
+# or auth forms). The project has no settings file, so anything depending on middleware is "unclear".
+[functions]
+GHSA-76g2-x83x-73r7 = "reachable"      # parse_header_parameters runs on every request's Content-Type
+GHSA-rhm9-p9w5-fwm7 = "reachable"      # Fernet.encrypt calls Cipher.update on an attacker-sized body
+GHSA-qw25-v68c-qjf3 = "unclear"        # CommonMiddleware redirects, if enabled
+GHSA-7h4p-27mh-hmrw = "unclear"
+GHSA-mxcg-2f2x-4q92 = "unclear"        # LocaleMiddleware, if enabled
+GHSA-3h9f-r86x-qvjx = "unclear"        # cache middleware, if enabled
+GHSA-8cjm-8mp7-r2xf = "unclear"
+GHSA-923m-gv2p-w5qp = "unclear"
+GHSA-rpcg-ffqj-qpjw = "unclear"
+GHSA-2gwj-7jmv-h26r = "not_reachable"  # ORM
+GHSA-frmv-pr5f-9mcr = "not_reachable"  # ORM
+GHSA-p64x-8rxx-wf6q = "not_reachable"  # ORM
+GHSA-w24h-v9qh-8gxj = "not_reachable"  # ORM
+GHSA-6w2r-r2m5-xq5w = "not_reachable"  # ORM
+GHSA-x869-hccf-fv7r = "not_reachable"  # model formsets
+GHSA-h8gc-pgj2-vjm3 = "not_reachable"  # Truncator (templates)
+GHSA-vm8q-m57g-pff3 = "not_reachable"  # Truncator (templates)
+GHSA-qmf9-6jqf-j8fq = "not_reachable"  # auth forms
+GHSA-rrqc-c2jx-6jgv = "not_reachable"  # auth forms
+GHSA-wvqv-fj8w-qmhm = "not_reachable"  # GeoDjango
+GHSA-c37w-4pqp-2hm7 = "not_reachable"  # GeoDjango
+GHSA-crhf-3pfg-w68w = "not_reachable"  # GeoDjango
+GHSA-q238-5cxm-5c9h = "not_reachable"  # GeoDjango
+GHSA-68w8-qjq3-2gfm = "not_reachable"  # admindocs
+GHSA-h7pc-vwp9-298g = "not_reachable"  # signed cookies, not used
+GHSA-r6ph-v2qm-q3c2 = "not_reachable"  # SECT curves
+GHSA-9v9h-cgj8-h64p = "not_reachable"  # PKCS12
+GHSA-jfhm-5ghh-2f97 = "not_reachable"  # PKCS7
+GHSA-w7pp-m8wf-vj6r = "not_reachable"  # Cipher.update_into; Fernet uses update()
+PYSEC-2026-3553 = "not_reachable"      # X.509 path building
+PYSEC-2026-3554 = "not_reachable"      # X.509 verifier
