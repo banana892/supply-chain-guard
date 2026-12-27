@@ -82,3 +82,11 @@ def test_dev_requirements_are_fully_hash_pinned():
     assert {"pytest", "ruff", "zizmor", "packaging"} <= set(pins)
     entries = re.split(r"\n(?=[a-z0-9-]+==)", text.split("\n", 3)[-1])
     assert all("--hash=sha256:" in e for e in entries if re.match(r"[a-z0-9-]+==", e))
+
+
+def test_dependabot_updates_every_pin_after_a_cooldown():
+    config = load(ROOT / ".github" / "dependabot.yml")
+    updates = {u["package-ecosystem"]: u for u in config["updates"]}
+    assert {"github-actions", "pip"} <= set(updates)  # action SHAs, and the hash-pinned requirements files
+    for u in updates.values():
+        assert u["cooldown"]["default-days"] >= 7, f"{u['package-ecosystem']}: new releases need a cooldown"

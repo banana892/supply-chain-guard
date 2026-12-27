@@ -1,0 +1,27 @@
+# Keeps pinned versions current. Every update arrives as a pull request, so CI, zizmor and the
+# self-scan check it before anything is merged.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /  # .github/workflows and the composite action.yml
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7  # never adopt a release in its first week, when malicious ones are usually caught
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps(actions)"
+
+  - package-ecosystem: pip
+    directory: /  # requirements-dev.txt (CI tools) and requirements-action.txt (the Action's one wheel)
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps(python)"
