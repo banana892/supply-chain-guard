@@ -206,3 +206,41 @@ def test_unpinned_and_incomplete():
     v = evaluate(result(complete=False), Policy())
     assert v.incomplete and not v.passed and v.violations == []
     assert evaluate(result(complete=False), Policy(incomplete=False)).passed
+
+
+def test_scan_exclude_parses_and_validates(tmp_path):
+    p = policy_file(tmp_path, '[scan]\nexclude = ["eval/projects", "tests/fixtures/"]\n')
+    assert p.exclude == ("eval/projects", "tests/fixtures/")
+    with pytest.raises(PolicyError, match="scan.exclude"):
+        policy_file(tmp_path, "[scan]\nexclude = 'eval'\n")
+    with pytest.raises(PolicyError, match="unknown scan key"):
+        policy_file(tmp_path, "[scan]\ninclude = []\n")
+
+
+def test_excluded_paths_are_skipped_by_every_check(tmp_path, monkeypatch, capsys):
+    from supply_chain_guard.cli import main
+
+    (tmp_path / "requirements.txt").write_text("idna==3.7\n")
+    fixture = tmp_path / "eval" / "projects" / "demo"
+    fixture.mkdir(parents=True)
+    (fixture / "requirements.txt").write_text("requests==2.19.0\n")
+    (fixture / "app.py").write_text("import requests\nTOKEN = '" + "ghp_" + "A" * 36 + "'\n")
+    (tmp_path / "scg-policy.toml").write_text('[scan]\nexclude = ["eval/projects"]\n')
+    monkeypatch.setattr("supply_chain_guard.net.http_transport", lambda *a: {"results": [{}]})
+    assert main(["scan", str(tmp_path), "--no-cache", "--no-registry", "--json"]) == 0
+    import json
+
+    out = json.loads(capsys.readouterr().out)
+    assert [d["name"] for d in out["unchecked"] + out["findings"]] == [] and out["secrets"] == []
+    assert out["summary"]["dependencies"] == 1
+    assert "excluded from the scan: eval/projects" in out["notes"]
+
+
+def test_excluded_matching():
+    from supply_chain_guard.discover import excluded
+
+    assert excluded("eval/projects/a/b.py", ["eval/projects"])
+    assert excluded("eval/projects", ["eval/projects/"])
+    assert not excluded("eval/projects2/x", ["eval/projects"])
+    assert excluded("docs/x.min.js", ["*.min.js"])  # fnmatch: * also crosses folders
+    assert excluded("docs/x.min.js", ["docs/*.min.js"])

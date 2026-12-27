@@ -2,6 +2,7 @@
 
 import os
 from dataclasses import replace
+from fnmatch import fnmatch
 from pathlib import Path
 
 from .models import Dependency
@@ -48,18 +49,37 @@ def _merge(deps: list[Dependency]) -> list[Dependency]:
     return sorted(merged, key=lambda d: (d.ecosystem, d.name, d.version or ""))
 
 
-def collect(root: Path) -> tuple[list[Dependency], list[str]]:
+def excluded(rel: str, patterns) -> bool:
+    """True if a project-relative path is, or is inside, an excluded path (globs allowed)."""
+    rel = rel.replace(os.sep, "/")
+    return any(
+        rel == p or rel.startswith(p + "/") or fnmatch(rel, p) for p in (q.strip("/") for q in patterns)
+    )
+
+
+def walk(root: Path, exclude=()):
+    """The one project walker: yields (folder, subfolders, file names) without vendored/tool folders
+    or excluded paths. Callers may prune `subfolders` further, as with os.walk."""
+    for dirpath, dirnames, filenames in os.walk(root):
+        rel = os.path.relpath(dirpath, root)
+
+        def keep(name: str, rel=rel) -> bool:
+            return not excluded(name if rel == "." else f"{rel}/{name}", exclude)
+
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and keep(d))
+        yield Path(dirpath), dirnames, sorted(f for f in filenames if keep(f))
+
+
+def collect(root: Path, exclude=()) -> tuple[list[Dependency], list[str]]:
     """Return (dependencies, warnings). A warning means the dependency list may be incomplete."""
     root = root.resolve()
     deps: list[Dependency] = []
     warnings: list[str] = []
-    for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
-        here = Path(dirpath)
+    for here, _, filenames in walk(root, exclude):
         if "package.json" in filenames and "package-lock.json" not in filenames:
             rel = os.path.relpath(here / "package.json", root)
             warnings.append(f"{rel}: no package-lock.json, npm dependencies here are not scanned")
-        for filename in sorted(filenames):
+        for filename in filenames:
             path = here / filename
             parser = _parser_for(path)
             if not parser:

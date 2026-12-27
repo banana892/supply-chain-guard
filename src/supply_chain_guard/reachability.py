@@ -14,7 +14,7 @@ from pathlib import Path
 
 from packaging.utils import canonicalize_name
 
-from .discover import SKIP_DIRS
+from .discover import walk
 from .models import Dependency, Finding, Reachability
 
 REACHABLE, NOT_FOUND, UNKNOWN = "reachable", "not_found", "unknown"
@@ -171,21 +171,19 @@ def _index_file(path: Path, rel: str) -> _File:
 class CodeIndex:
     """Imports and name references of every .py file in the project (tests excluded: they don't ship)."""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, exclude=()):
         self.files: list[_File] = []
         self.unparsed: list[str] = []
         root = root.resolve()
         self._installed = installed_import_names(root)
-        for dirpath, dirnames, filenames in os.walk(root):
-            dirnames[:] = [
-                d for d in dirnames if d not in SKIP_DIRS and d not in _TEST_DIRS and not d.startswith(".")
-            ]
+        for here, dirnames, filenames in walk(root, exclude):
+            dirnames[:] = [d for d in dirnames if d not in _TEST_DIRS and not d.startswith(".")]
             for fn in filenames:
                 if not fn.endswith(".py") or fn.startswith("test_") or fn.endswith("_test.py"):
                     continue
                 if fn == "conftest.py":
                     continue
-                path = Path(dirpath) / fn
+                path = here / fn
                 rel = os.path.relpath(path, root)
                 try:
                     self.files.append(_index_file(path, rel))

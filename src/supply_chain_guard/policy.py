@@ -11,6 +11,9 @@ Example:
     incomplete = true            # an incomplete scan fails (exit code 3)
     unpinned = false             # packages skipped because they are not pinned
 
+    [scan]
+    exclude = ["tests/fixtures"]  # paths left out of the scan (listed in every report)
+
     [[ignore]]
     id = "GHSA-xxxx-xxxx-xxxx"   # or an alias such as a CVE id
     package = "requests"         # optional
@@ -63,6 +66,7 @@ class Policy:
     incomplete: bool = True
     unpinned: bool = False
     ignores: list[Ignore] = field(default_factory=list)
+    exclude: tuple[str, ...] = ()  # paths left out of the scan, e.g. test fixtures
 
 
 def _choice(table: dict, key: str, options: list[str], default: str, allow_none: bool) -> str:
@@ -120,7 +124,7 @@ def load_policy(path: Path | None, today: date | None = None) -> Policy:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
         raise PolicyError(f"cannot read {path}: {e}") from e
-    if unknown := set(data) - {"fail_on", "ignore"}:
+    if unknown := set(data) - {"fail_on", "ignore", "scan"}:
         raise PolicyError(f"unknown section(s): {', '.join(sorted(unknown))}")
     fail = data.get("fail_on", {})
     known = {
@@ -134,6 +138,12 @@ def load_policy(path: Path | None, today: date | None = None) -> Policy:
     }
     if unknown := set(fail) - known:  # a typo must not silently weaken the policy
         raise PolicyError(f"unknown fail_on key(s): {', '.join(sorted(unknown))}")
+    scan = data.get("scan", {})
+    if unknown := set(scan) - {"exclude"}:
+        raise PolicyError(f"unknown scan key(s): {', '.join(sorted(unknown))}")
+    exclude = scan.get("exclude", [])
+    if not isinstance(exclude, list) or not all(isinstance(x, str) and x.strip("/") for x in exclude):
+        raise PolicyError('scan.exclude must be a list of paths, e.g. ["tests/fixtures"]')
     reach = fail.get("reachability", list(REACHABILITY))
     if not isinstance(reach, list) or not set(reach) <= set(REACHABILITY):
         raise PolicyError(f"fail_on.reachability must be a list drawn from {', '.join(REACHABILITY)}")
@@ -146,6 +156,7 @@ def load_policy(path: Path | None, today: date | None = None) -> Policy:
         incomplete=_bool(fail, "incomplete", True),
         unpinned=_bool(fail, "unpinned", False),
         ignores=[_ignore(raw, n, today) for n, raw in enumerate(data.get("ignore", []), 1)],
+        exclude=tuple(exclude),
     )
 
 

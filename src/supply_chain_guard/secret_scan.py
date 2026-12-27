@@ -9,7 +9,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from .discover import SKIP_DIRS
+from .discover import walk
 from .models import SecretFinding
 
 RULES = [
@@ -70,13 +70,12 @@ def scan_text(text: str, rel: str, bare_ok: bool) -> list[SecretFinding]:
     return out
 
 
-def scan_secrets(root: Path) -> list[SecretFinding]:
+def scan_secrets(root: Path, exclude=()) -> list[SecretFinding]:
     root = root.resolve()
     out: list[SecretFinding] = []
-    for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
-        for fn in sorted(filenames):
-            path = Path(dirpath) / fn
+    for here, _, filenames in walk(root, exclude):
+        for fn in filenames:
+            path = here / fn
             if fn in SKIP_FILES or fn.endswith((".min.js", ".map")):
                 continue
             try:

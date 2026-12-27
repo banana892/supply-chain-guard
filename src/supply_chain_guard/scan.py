@@ -15,18 +15,20 @@ def scan(
     client: OSVClient | None = None,
     registry: RegistryClient | None = None,
     use_registry: bool = True,
+    exclude: tuple[str, ...] = (),
 ) -> ScanResult:
-    deps, warnings = collect(path)
+    deps, warnings = collect(path, exclude)
     client = client or OSVClient(JsonCache(None))
     findings, unchecked, errors = client.check(deps)
     if findings:
-        index = CodeIndex(path)
+        index = CodeIndex(path, exclude)
         for f in findings:
             f.reachability = assess(f, index, deps)
             f.score = score(f)
         findings.sort(key=lambda f: (-f.score.total, f.dependency.name, f.vuln["id"]))
 
-    suspicious, notes = check_names(deps), []
+    suspicious = check_names(deps)
+    notes = [f"excluded from the scan: {', '.join(exclude)}"] if exclude else []
     if use_registry:
         found, reg_errors = (registry or RegistryClient(client.cache)).check(deps)
         suspicious += found
@@ -36,4 +38,6 @@ def scan(
             "registry checks skipped (--no-registry): package age, unclaimed names, PyPI install hooks"
         )
 
-    return ScanResult(deps, findings, unchecked, warnings, errors, suspicious, scan_secrets(path), notes)
+    return ScanResult(
+        deps, findings, unchecked, warnings, errors, suspicious, scan_secrets(path, exclude), notes
+    )

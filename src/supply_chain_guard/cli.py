@@ -111,7 +111,13 @@ def main(argv: list[str] | None = None) -> int:
     cache = JsonCache(args.cache_dir, enabled=not args.no_cache)
 
     def run(path: Path):
-        return scan(path, OSVClient(cache), RegistryClient(cache), use_registry=not args.no_registry)
+        return scan(
+            path,
+            OSVClient(cache),
+            RegistryClient(cache),
+            use_registry=not args.no_registry,
+            exclude=policy.exclude,
+        )
 
     result = run(args.path)
     unused = evaluate(result, policy).unused  # judged on the full scan, not the PR-filtered one
