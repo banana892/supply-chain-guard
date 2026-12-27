@@ -293,8 +293,16 @@ lodash advisories are correctly dismissed.
 ### Still open
 
 - **Name matches don't check how a function is used**, in Python or JS (`template` without `imports`).
-- **No internal-call table for npm yet.** minimist's `setKey` is the first entry it needs.
+- ~~**No internal-call table for npm yet.**~~ Fixed after the release, see below.
 - **npm lockfiles' own dependency lists are not read**, so an unused direct npm dependency is labelled
   not_found even if another package might use it. Python uses PyPI's lists and says "unknown" there.
 - **Pattern matching, not parsing.** Regex literals containing quotes and code inside template strings can
   confuse the tokenizer.
+
+### Fixed after 0.4.0 (unreleased)
+
+- **minimist's `setKey`:** the internal-call table now has its first npm entry. minimist's only export is the
+  parser, and it stores every argument through `setKey`, so importing minimist reaches it. On `js-tools`
+  the advisory is now labelled reachable (P1 instead of P2). This was fixed after seeing the fair-test
+  result, so it no longer counts as a fair test: the 0.4.0 numbers above stay as they were, and the next
+  release needs a new project to test it.

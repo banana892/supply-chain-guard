@@ -149,7 +149,7 @@ written first. The full write-up, including what the numbers can't show, is in *
 ## Limitations
 
 - **Reachability is static, for Python and JS/TS.** It sees imports and direct calls in your own code. It can't
-  see calls made inside libraries (except a small hand-made table of known internal calls, Python only),
+  see calls made inside libraries (except a small hand-made table of known internal calls),
   or dynamic dispatch. JS is read with patterns, not a parser, and an unused direct npm dependency is labelled
   not_found because npm lockfiles' dependency lists are not read yet. A name match doesn't check how a function is used (e.g. `Session` with or
   without `verify=False`). "not_found" means "not seen", which
@@ -174,7 +174,7 @@ written first. The full write-up, including what the numbers can't show, is in *
 
 ```sh
 pip install -e ".[dev]"   # or exactly what CI uses: pip install --require-hashes -r requirements-dev.txt
-pytest -q --cov           # 223 tests, offline (SCG_LIVE=1 adds a live OSV test); fails below 93% branch coverage
+pytest -q --cov           # 224 tests, offline (SCG_LIVE=1 adds a live OSV test); fails below 93% branch coverage
 ruff check . && ruff format --check .
 pytest -q --cov --cov-report=json && python scripts/coverage_badge.py   # refresh the badge
 pip install -e ".[eval]" && python eval/run_eval.py   # evaluation, needs network

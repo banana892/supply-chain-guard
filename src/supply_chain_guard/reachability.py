@@ -344,12 +344,20 @@ INTERNAL_CALLS = [
             "validate_host",
         },
     ),
+    # npm entries carry an "npm:" prefix so a PyPI package of the same name never matches them.
+    (
+        "npm:minimist",
+        "minimist",
+        None,  # its only export is the parser, so importing it means parsing with it
+        "minimist's parser stores every argument through setKey",
+        {"setKey"},
+    ),
 ]
 
 
 def _internal_call(dist: str, importers, strong: list[str]):
     """(what runs inside, where your code triggers it, advisory names reached; [] = input decides) or None."""
-    name = str(canonicalize_name(dist))
+    name = dist if dist.startswith("npm:") else str(canonicalize_name(dist))
     for pkg, module, calls, why, reaches in INTERNAL_CALLS:
         if pkg != name:
             continue
@@ -436,7 +444,7 @@ def assess(
     if hits:
         used, where = sorted({n for n, _ in hits}), sorted({w for _, w in hits})
         return Reachability(REACHABLE, f"uses {', '.join(used)}, named in the advisory", "function", where)
-    if strong and (inside := _internal_call(dep.name, importers, strong)):
+    if strong and (inside := _internal_call(f"npm:{dep.name}" if js else dep.name, importers, strong)):
         why, where, reached = inside
         if reached:
             return Reachability(

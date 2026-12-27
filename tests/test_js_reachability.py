@@ -93,3 +93,19 @@ def test_malware_is_reachable_at_install_whatever_the_code_does(tmp_path):
     ):
         r = check(tmp_path, {"src/a.js": "1;\n"}, dep=bad, vuln=vuln)
         assert (r.status, r.level) == (REACHABLE, "install")
+
+
+def test_minimist_reaches_set_key_through_its_parser(tmp_path):
+    dep = Dependency("minimist", "1.2.5", "npm", True, "package-lock.json")
+    vuln = {
+        "id": "GHSA-fake-4",
+        "summary": "Prototype Pollution in minimist",
+        "details": "The `setKey()` function ...",
+    }
+    r = check(
+        tmp_path, {"src/cli.ts": 'import parse from "minimist";\nconst a = parse(process.argv);\n'}, dep, vuln
+    )
+    assert (r.status, r.level, r.evidence) == (REACHABLE, "function", ["src/cli.ts:1"])
+    assert "setKey" in r.reason
+    py = Dependency("minimist", "1.0", "PyPI", True, "requirements.txt")  # same name on PyPI: no match
+    assert check(tmp_path / "py", {"app.py": "import minimist\n"}, py, vuln).status == NOT_FOUND
