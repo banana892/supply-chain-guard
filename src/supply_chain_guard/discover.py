@@ -1,16 +1,21 @@
 """Find dependency manifests in a project and merge what they list into one list."""
 
 import os
+import re
 from dataclasses import replace
 from fnmatch import fnmatch
 from pathlib import Path
 
 from .models import Dependency
+from .parsers.js import parse_pnpm_lock, parse_yarn_lock
 from .parsers.npm import parse_package_lock
 from .parsers.python import parse_poetry_lock, parse_pyproject, parse_requirements, parse_uv_lock
 
 SKIP_DIRS = {"node_modules", ".git", ".venv", "venv", "__pycache__", ".tox", "dist", "build"}
 SKIP_DIRS |= {".pytest_cache", ".mypy_cache", ".ruff_cache", ".scg-cache"}  # tool caches, not project files
+
+
+JS_LOCKS = {"package-lock.json", "pnpm-lock.yaml", "yarn.lock"}
 
 
 def _parser_for(path: Path):
@@ -23,6 +28,10 @@ def _parser_for(path: Path):
         return parse_uv_lock
     if name == "package-lock.json":
         return parse_package_lock
+    if name == "pnpm-lock.yaml":
+        return parse_pnpm_lock
+    if name == "yarn.lock":
+        return parse_yarn_lock
     if name.endswith(".txt") and (name.startswith("requirements") or path.parent.name == "requirements"):
         return parse_requirements
     return None
@@ -51,6 +60,17 @@ def _merge(deps: list[Dependency]) -> list[Dependency]:
     return sorted(merged, key=lambda d: (d.ecosystem, d.name, d.version or ""))
 
 
+def _lists_workspace(lock_dir: Path, text: str, folder: Path) -> bool:
+    """True if a lockfile in lock_dir covers folder: the same folder, or one it lists as a workspace
+    (npm "packages" key, pnpm importer, yarn Berry workspace). Unlisted means not scanned: warn."""
+    if folder == lock_dir:
+        return True
+    if not folder.is_relative_to(lock_dir):
+        return False
+    r = re.escape(folder.relative_to(lock_dir).as_posix())
+    return bool(re.search(rf'"{r}":|^  [\'"]?{r}[\'"]?:|@workspace:{r}\b', text, re.MULTILINE))
+
+
 def excluded(rel: str, patterns) -> bool:
     """True if a project-relative path is, or is inside, an excluded path (globs allowed)."""
     rel = rel.replace(os.sep, "/")
@@ -77,10 +97,18 @@ def collect(root: Path, exclude=()) -> tuple[list[Dependency], list[str]]:
     root = root.resolve()
     deps: list[Dependency] = []
     warnings: list[str] = []
+    locks: list[tuple[Path, str]] = []  # (folder, lockfile text): a workspace's lockfile sits in a parent
     for here, _, filenames in walk(root, exclude):
-        if "package.json" in filenames and "package-lock.json" not in filenames:
+        for name in sorted(JS_LOCKS & set(filenames)):
+            try:
+                locks.append((here, (here / name).read_text(encoding="utf-8", errors="replace")))
+            except OSError:
+                pass  # reported when the parser reads it
+        if "package.json" in filenames and not any(_lists_workspace(d, t, here) for d, t in locks):
             rel = os.path.relpath(here / "package.json", root)
-            warnings.append(f"{rel}: no package-lock.json, npm dependencies here are not scanned")
+            warnings.append(
+                f"{rel}: no lockfile (package-lock.json, pnpm-lock.yaml, yarn.lock), packages not scanned"
+            )
         for filename in filenames:
             path = here / filename
             parser = _parser_for(path)

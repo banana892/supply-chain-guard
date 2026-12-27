@@ -14,7 +14,7 @@ GitHub Action, and **never installs or runs the packages it scans**.
 
 | Feature | Details |
 |---|---|
-| **Reads dependencies** | `requirements.txt` (with `-r` includes), `pyproject.toml` (PEP 621, PEP 735, Poetry), `poetry.lock`, `uv.lock`, `package-lock.json` v1–v3. Indirect dependencies are read wherever a lockfile lists them; `uv.lock` also tells direct from indirect. |
+| **Reads dependencies** | `requirements.txt` (with `-r` includes), `pyproject.toml` (PEP 621, PEP 735, Poetry), `poetry.lock`, `uv.lock`, `package-lock.json` v1–v3, `pnpm-lock.yaml` v5–v9, `yarn.lock` (classic and Berry). Indirect dependencies are read wherever a lockfile lists them; `uv.lock` also tells direct from indirect. |
 | **Known vulnerabilities** | [OSV.dev](https://osv.dev) batch API with a local cache. GHSA, PYSEC and CVE aliases are merged into one finding. If OSV can't be reached, the result is **"incomplete"** (exit code 3), never "clean". |
 | **Reachability (Python)** | Parses your code with `ast`, without importing it. Labels each finding **reachable**, **unknown** or **not_found**. Uses PyPI dependency lists (falling back to wheel metadata for old releases) to spot packages used only through other packages, and a small table of known internal calls (e.g. `requests.get` reaches `extract_zipped_paths`). "not_found" is never treated as safe: it lowers the score but the finding stays in the report. |
 | **Ranking** | Score = severity + reachability + fix available, giving P1–P4. Every score comes with its breakdown, e.g. `CRITICAL +50 \| function used +40 \| fix available +10`. |
@@ -155,6 +155,9 @@ written first. The full write-up, including what the numbers can't show, is in *
   are read from the summary and details, which can be noisy.
 - **Unpinned requirements are not looked up** (`requests>=2`), because the installed version is unknown. They
   are listed as "not checked" (`unpinned = true` makes them fail).
+- **Install scripts are only visible in some lockfiles.** `package-lock.json` and pnpm v5–v8 record them;
+  pnpm v9 and `yarn.lock` don't, so packages from those get no install-script signal. The pnpm and yarn
+  readers were tested against hand-written lockfiles in each documented format, not files made by the tools.
 - **The typosquat check compares against the top 1000 names.** A squat of a less popular package won't be
   flagged.
 - **The secret scanner uses patterns**, so it misses formats it doesn't know, and it scans files, not git history.
@@ -166,7 +169,7 @@ written first. The full write-up, including what the numbers can't show, is in *
 
 ```sh
 pip install -e ".[dev]"   # or exactly what CI uses: pip install --require-hashes -r requirements-dev.txt
-pytest -q --cov           # 207 tests, offline (SCG_LIVE=1 adds a live OSV test); fails below 93% branch coverage
+pytest -q --cov           # 213 tests, offline (SCG_LIVE=1 adds a live OSV test); fails below 93% branch coverage
 ruff check . && ruff format --check .
 pytest -q --cov --cov-report=json && python scripts/coverage_badge.py   # refresh the badge
 pip install -e ".[eval]" && python eval/run_eval.py   # evaluation, needs network

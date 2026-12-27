@@ -181,7 +181,7 @@ def test_broken_files_and_missing_lock_warn_instead_of_crash(tmp_path):
     deps, warnings = collect(tmp_path)
     assert deps == []
     assert len(warnings) == 3
-    assert any("no package-lock.json" in w for w in warnings)
+    assert any("no lockfile" in w for w in warnings)
 
 
 def test_cli_json_output(tmp_path, capsys):
@@ -266,3 +266,13 @@ def test_uv_lock_marks_project_dependencies_direct_and_skips_the_project(tmp_pat
         ("urllib3", "1.23"): False,
     }
     assert not warnings
+
+
+def test_workspace_folders_are_covered_by_the_root_lockfile_only_when_listed(tmp_path):
+    write(tmp_path, "package.json", '{"workspaces": ["packages/a"]}')
+    lock = {"lockfileVersion": 3, "packages": {"": {}, "packages/a": {"name": "a"}}}
+    write(tmp_path, "package-lock.json", json.dumps(lock))
+    write(tmp_path, "packages/a/package.json", "{}")  # listed in the lock: scanned through it
+    write(tmp_path, "tools/b/package.json", "{}")  # not listed: its packages are not scanned
+    _, warnings = collect(tmp_path)
+    assert len(warnings) == 1 and warnings[0].startswith("tools/b/package.json: no lockfile")
