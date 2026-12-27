@@ -441,3 +441,53 @@ def to_html(r: ScanResult, root: Path, verdict: Verdict | None = None) -> str:
 {"<h2>Warnings and notes</h2><ul>" + "".join(problems) + "</ul>" if problems else ""}
 </main></body></html>
 """
+
+
+# ---------- Markdown (GitHub job summary) ----------
+
+_MD_SPECIAL = str.maketrans({c: f"\\{c}" for c in "\\`*_[]<>|!#"})
+
+
+def _md(x) -> str:
+    """Escape untrusted text so advisory content cannot add links, images or table cells."""
+    return str(x).replace("\n", " ").translate(_MD_SPECIAL)
+
+
+def to_markdown(r: ScanResult, verdict: Verdict | None = None, limit: int = 20) -> str:
+    out = ["## Supply Chain Guard", ""]
+    if not r.complete:
+        out.append("**Scan INCOMPLETE**: some packages could not be checked. This is not a clean result.")
+    if verdict:
+        out.append(
+            f"**Policy: {'PASS' if verdict.passed else 'FAIL'}**"
+            + (f" ({len(verdict.violations)} violation(s))" if verdict.violations else "")
+        )
+    out += [
+        "",
+        f"{len(r.dependencies)} dependencies · {len(r.findings)} vulnerabilities · "
+        f"{len(r.suspicious)} suspicious · {len(r.secrets)} possible secrets · {len(r.unchecked)} not checked",
+        "",
+    ]
+    ignored = verdict.ignored if verdict else {}
+    if r.findings:
+        out += ["| Priority | Package | Advisory | Reachability | Fix |", "|---|---|---|---|---|"]
+        for f in r.findings[:limit]:
+            d, sc, rc = f.dependency, f.score, f.reachability
+            tag = " (ignored)" if finding_key(f) in ignored else ""
+            out.append(
+                f"| {sc.priority} {sc.total}{tag} | {_md(d.name)} {_md(d.version)} | {_md(f.vuln['id'])} "
+                f"| {_md(rc.status if rc else 'unknown')} | {_md(sc.fixed_version or '-')} |"
+            )
+        if len(r.findings) > limit:
+            out.append(f"\n…and {len(r.findings) - limit} more in the full report.")
+    for x in r.suspicious:
+        out.append(f"- Suspicious ({_md(x.severity)}): {_md(x.dependency.name)}: {_md(x.reason)}")
+    for s in r.secrets:
+        out.append(f"- Possible secret: {_md(s.rule)} at {_md(s.file)}:{s.line} ({_md(s.masked)})")
+    if verdict and verdict.violations:
+        out += ["", "<details><summary>Policy violations</summary>", ""]
+        out += [f"- {_md(v)}" for v in verdict.violations]
+        out += ["", "</details>"]
+    for n in r.notes + r.warnings + r.errors:
+        out.append(f"\n> {_md(n)}")
+    return "\n".join(out) + "\n"

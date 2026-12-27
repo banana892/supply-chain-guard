@@ -1,0 +1,6 @@
+rules:
+  self-repository:
+    # The `$/` form (GitHub, July 2026) is only documented for sub-folder actions; this repo's action
+    # sits at the root, so the long-supported `uses: ./` is kept. Revisit once `$/` is documented for it.
+    ignore:
+      - supply-chain-guard.yml

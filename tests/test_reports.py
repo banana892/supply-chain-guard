@@ -192,3 +192,20 @@ def test_html_marks_ignored_items(tmp_path):
     page = to_html(r, tmp_path, Verdict(ignored={"vuln:PyPI:requests:GHSA-fake-0001": ig}))
     assert "class='ignored'" in page and "Only talks to our own HTTPS API" in page
     assert page.count("class='ignored'") == 1
+
+
+def test_markdown_summary_escapes_untrusted_text(tmp_path):
+    from supply_chain_guard.reports import to_markdown
+
+    r = make_result(tmp_path)
+    r.findings[0].dependency = Dependency(
+        "evil](http://x.invalid)![img", "1.0", "PyPI", True, "requirements.txt"
+    )
+    md = to_markdown(r)
+    import re
+
+    assert not re.search(r"(?<!\\)\]\(", md) and not re.search(
+        r"(?<!\\)!(?<!\\)\[", md
+    )  # no unescaped link/image
+    assert "evil\\](http" in md
+    assert "| P1 88 |" in md and "AKIA\\*\\*\\*\\*" in md

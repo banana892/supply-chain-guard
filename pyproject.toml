@@ -12,7 +12,7 @@ license = "MIT"
 dependencies = ["packaging>=23"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.5", "jsonschema>=4.18"]
+dev = ["pytest>=8", "ruff>=0.5", "jsonschema>=4.18", "pyyaml>=6"]
 
 [project.scripts]
 scg = "supply_chain_guard.cli:main"

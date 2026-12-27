@@ -10,7 +10,7 @@ from .models import ScanResult
 from .osv import OSVClient
 from .policy import POLICY_FILE, PolicyError, Verdict, evaluate, load_policy
 from .prmode import BaseRefError, base_tree, only_new
-from .reports import to_cyclonedx, to_html, to_json, to_sarif
+from .reports import to_cyclonedx, to_html, to_json, to_markdown, to_sarif
 from .scan import scan
 from .suspicious import RegistryClient
 
@@ -20,6 +20,7 @@ REPORTS = {
     "sarif": "SARIF 2.1.0",
     "sbom": "a CycloneDX 1.6 SBOM",
     "html": "an HTML report",
+    "markdown": "a Markdown summary",
 }
 
 
@@ -130,6 +131,7 @@ def main(argv: list[str] | None = None) -> int:
         "sarif": lambda: json.dumps(to_sarif(result, args.path, verdict), indent=2),
         "sbom": lambda: json.dumps(to_cyclonedx(result, args.path), indent=2),
         "html": lambda: to_html(result, args.path, verdict),
+        "markdown": lambda: to_markdown(result, verdict),
     }
     to_stdout = False
     for flag, build in builders.items():
