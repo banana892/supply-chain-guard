@@ -74,7 +74,8 @@ How the workflows themselves are secured. `tests/test_workflows.py` checks all o
 - no `pull_request_target` or `workflow_run`;
 - no `${{ }}` inside `run:` scripts, since values go through `env:` (this prevents script injection);
 - `persist-credentials: false` on checkout;
-- the Action installs only `packaging`, from a hash-pinned wheel (`--require-hashes --only-binary=:all:`).
+- the Action installs only `packaging`, from a hash-pinned wheel (`--require-hashes --only-binary=:all:`);
+- CI's own tools (pytest, ruff, zizmor) are installed the same way, from [requirements-dev.txt](requirements-dev.txt).
 
 ## Policy file
 
@@ -163,8 +164,8 @@ written first. The full write-up, including what the numbers can't show, is in *
 ## Development
 
 ```sh
-pip install -e ".[dev]"
-pytest -q                 # 198 tests, offline (SCG_LIVE=1 adds a live OSV test)
+pip install -e ".[dev]"   # or exactly what CI uses: pip install --require-hashes -r requirements-dev.txt
+pytest -q                 # 202 tests, offline (SCG_LIVE=1 adds a live OSV test)
 ruff check . && ruff format --check .
 pip install -e ".[eval]" && python eval/run_eval.py   # evaluation, needs network
 ```

@@ -64,3 +64,21 @@ def test_action_installs_only_hash_pinned_wheels():
     assert "--require-hashes" in run and "--only-binary=:all:" in run and "--no-deps" in run
     reqs = (ROOT / "requirements-action.txt").read_text()
     assert re.search(r"==[\d.]+ \\\n\s+--hash=sha256:[0-9a-f]{64}", reqs)
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.name)
+def test_every_pip_install_is_hash_pinned(path):
+    for step in steps(load(path)):
+        for line in step.get("run", "").replace("\\\n", " ").splitlines():  # join "\" continuations
+            if "pip install" in line:
+                assert "--require-hashes" in line and "--only-binary=:all:" in line, (
+                    f"{path.name}: {line.strip()}"
+                )
+
+
+def test_dev_requirements_are_fully_hash_pinned():
+    text = (ROOT / "requirements-dev.txt").read_text()
+    pins = re.findall(r"^([a-z0-9-]+)==\S+", text, re.M)
+    assert {"pytest", "ruff", "zizmor", "packaging"} <= set(pins)
+    entries = re.split(r"\n(?=[a-z0-9-]+==)", text.split("\n", 3)[-1])
+    assert all("--hash=sha256:" in e for e in entries if re.match(r"[a-z0-9-]+==", e))

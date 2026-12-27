@@ -18,6 +18,9 @@ eval = ["pip-audit==2.10.1"]
 [project.scripts]
 scg = "supply_chain_guard.cli:main"
 
+[tool.pytest.ini_options]
+pythonpath = ["src"]  # CI runs from source, like the Action: no unpinned build backend
+
 [tool.ruff]
 line-length = 110
 target-version = "py311"
