@@ -195,5 +195,6 @@ def test_cli_json_output(tmp_path, capsys):
             "ecosystem": "PyPI",
             "direct": True,
             "source": "requirements.txt",
+            "install_script": False,
         }
     ]

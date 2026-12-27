@@ -8,6 +8,7 @@ class Dependency:
     ecosystem: str  # OSV ecosystem name: "PyPI" or "npm"
     direct: bool  # listed by the project itself, not pulled in by another package
     source: str  # manifest it came from, relative to the scanned folder
+    install_script: bool = False  # npm lockfile says it runs a script at install time
 
 
 @dataclass
@@ -37,12 +38,32 @@ class Finding:
 
 
 @dataclass
+class Suspicion:
+    dependency: Dependency
+    kind: str  # typosquat | new_package | install_script | not_on_registry
+    severity: str  # high | medium | low
+    reason: str
+
+
+@dataclass
+class SecretFinding:
+    rule: str
+    file: str
+    line: int
+    masked: str  # never the raw value
+    fingerprint: str  # stable id for ignores and PR diffs; derived from location, not the secret
+
+
+@dataclass
 class ScanResult:
     dependencies: list[Dependency]
     findings: list[Finding]
     unchecked: list[tuple[Dependency, str]]  # (dependency, why it was not checked)
     warnings: list[str]  # manifest problems: the dependency list itself may be incomplete
     errors: list[str]  # lookup problems: some packages were not checked
+    suspicious: list[Suspicion] = field(default_factory=list)
+    secrets: list[SecretFinding] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)  # checks the user chose to skip
 
     @property
     def complete(self) -> bool:

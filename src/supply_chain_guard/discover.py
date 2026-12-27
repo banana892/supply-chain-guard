@@ -9,6 +9,7 @@ from .parsers.npm import parse_package_lock
 from .parsers.python import parse_poetry_lock, parse_pyproject, parse_requirements
 
 SKIP_DIRS = {"node_modules", ".git", ".venv", "venv", "__pycache__", ".tox", "dist", "build"}
+SKIP_DIRS |= {".pytest_cache", ".mypy_cache", ".ruff_cache", ".scg-cache"}  # tool caches, not project files
 
 
 def _parser_for(path: Path):
@@ -29,7 +30,11 @@ def _merge(deps: list[Dependency]) -> list[Dependency]:
     for d in deps:
         key = (d.ecosystem, d.name, d.version)
         old = by_key.get(key)
-        by_key[key] = replace(old, direct=old.direct or d.direct) if old else d
+        by_key[key] = (
+            replace(old, direct=old.direct or d.direct, install_script=old.install_script or d.install_script)
+            if old
+            else d
+        )
 
     # "requests>=2" in pyproject plus "requests 2.31.0" in poetry.lock is one package:
     # keep the pinned entry and carry the direct flag over to it.

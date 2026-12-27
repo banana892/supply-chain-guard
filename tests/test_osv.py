@@ -166,9 +166,9 @@ def test_malformed_response_is_an_error_not_clean(tmp_path):
 def test_cli_exit_codes(tmp_path, capsys, monkeypatch, vulns, fail, code, text):
     (tmp_path / "requirements.txt").write_text("requests==2.19.0\n")
     fake = FakeOSV(vulns, fail)
-    monkeypatch.setattr("supply_chain_guard.osv.http_transport", fake)
-    monkeypatch.setattr(OSVClient.__init__, "__defaults__", (fake, 3, 0))
-    assert main(["scan", str(tmp_path), "--cache-dir", str(tmp_path / "c")]) == code
+    monkeypatch.setattr("supply_chain_guard.net.http_transport", fake)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    assert main(["scan", str(tmp_path), "--cache-dir", str(tmp_path / "c"), "--no-registry"]) == code
     out = capsys.readouterr().out
     assert text in out
     if fail:

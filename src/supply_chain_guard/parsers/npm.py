@@ -28,7 +28,8 @@ def parse_package_lock(path: Path, root: Path, warnings: list[str]) -> list[Depe
             folder = key.rsplit("node_modules/", 1)[1]
             name = info.get("name") or folder  # "name" is set when the folder is an alias
             direct = key == f"node_modules/{folder}" and folder in direct_names
-            deps.append(Dependency(name, info.get("version"), "npm", direct, source))
+            hook = bool(info.get("hasInstallScript"))
+            deps.append(Dependency(name, info.get("version"), "npm", direct, source, hook))
         return deps
 
     # v1: nested tree. Top level also holds hoisted indirect packages, so directness needs package.json.

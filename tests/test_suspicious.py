@@ -1,0 +1,148 @@
+import io
+import urllib.error
+from datetime import UTC, datetime
+
+import pytest
+
+from supply_chain_guard.cache import JsonCache
+from supply_chain_guard.models import Dependency
+from supply_chain_guard.suspicious import RegistryClient, check_names, one_edit_apart, typosquat_target
+
+NOW = datetime(2026, 12, 27, tzinfo=UTC)
+
+
+def dep(name, eco="PyPI", version="1.0.0", **kw):
+    return Dependency(name, version, eco, True, "x", **kw)
+
+
+@pytest.mark.parametrize(
+    ("a", "b", "expected"),
+    [
+        ("requests", "reqests", True),  # deletion
+        ("requests", "requestss", True),  # insertion
+        ("requests", "requezts", True),  # substitution
+        ("requests", "reqeusts", True),  # neighbour swap
+        ("requests", "requests", False),
+        ("requests", "reqeustz", False),  # two edits
+        ("abcd", "badc", False),  # two separate swaps
+    ],
+)
+def test_one_edit_apart(a, b, expected):
+    assert one_edit_apart(a, b) is expected
+
+
+def test_typosquat_targets_popular_names_only():
+    assert typosquat_target(dep("reqeusts")) == "requests"
+    assert typosquat_target(dep("lodahs", "npm")) == "lodash"
+    assert typosquat_target(dep("requests")) is None  # the real one
+    assert typosquat_target(dep("boto")) is None  # too short to judge
+    assert typosquat_target(dep("my-internal-billing-lib")) is None
+
+
+def test_popular_near_neighbours_are_not_flagged():
+    # urllib3 and boto3 are both popular and one edit from other popular names: never flag popular packages.
+    assert typosquat_target(dep("urllib3")) is None
+    assert typosquat_target(dep("boto3")) is None
+
+
+def test_lockfile_install_script_is_low_for_popular_medium_otherwise():
+    found = check_names(
+        [dep("esbuild", "npm", install_script=True), dep("tiny-helper-xyz", "npm", install_script=True)]
+    )
+    assert [(s.dependency.name, s.kind, s.severity) for s in found] == [
+        ("esbuild", "install_script", "low"),
+        ("tiny-helper-xyz", "install_script", "medium"),
+    ]
+
+
+class FakeRegistry:
+    def __init__(self, docs):
+        self.docs = docs  # url suffix -> doc, or an exception
+        self.calls = []
+
+    def __call__(self, method, url, body):
+        self.calls.append(url)
+        for suffix, doc in self.docs.items():
+            if url.endswith(suffix):
+                if isinstance(doc, Exception):
+                    raise doc
+                return doc
+        raise urllib.error.HTTPError(url, 404, "Not Found", {}, io.BytesIO())
+
+
+def registry(tmp_path, docs):
+    fake = FakeRegistry(docs)
+    return RegistryClient(JsonCache(tmp_path), fake, backoff=0), fake
+
+
+def pypi_doc(first_upload, files_for_version):
+    return {
+        "releases": {
+            "0.1.0": [{"packagetype": "sdist", "upload_time_iso_8601": first_upload}],
+            "1.0.0": files_for_version,
+        }
+    }
+
+
+WHEEL = [{"packagetype": "bdist_wheel", "upload_time_iso_8601": "2026-12-20T00:00:00Z"}]
+SDIST = [{"packagetype": "sdist", "upload_time_iso_8601": "2020-01-01T00:00:00Z"}]
+
+
+def test_new_pypi_package_is_flagged(tmp_path):
+    client, _ = registry(tmp_path, {"/pypi/fresh-pkg-xyz/json": pypi_doc("2026-12-20T00:00:00Z", WHEEL)})
+    found, errors = client.check([dep("fresh-pkg-xyz")], NOW)
+    assert [(s.kind, s.reason) for s in found] == [
+        ("new_package", "first published on PyPI 7 days ago (2026-12-20)")
+    ]
+    assert errors == []
+
+
+def test_old_sdist_only_pypi_package_runs_setup_py(tmp_path):
+    client, _ = registry(tmp_path, {"/pypi/old-pkg-xyz/json": pypi_doc("2019-01-01T00:00:00Z", SDIST)})
+    found, _ = client.check([dep("old-pkg-xyz")], NOW)
+    assert [(s.kind, s.severity) for s in found] == [("install_script", "medium")]
+    assert "setup.py" in found[0].reason
+
+
+def test_npm_hooks_and_age(tmp_path):
+    doc = {
+        "time": {"created": "2026-12-25T10:00:00.000Z"},
+        "versions": {"1.0.0": {"scripts": {"postinstall": "node x.js", "test": "jest"}}},
+    }
+    client, fake = registry(tmp_path, {"/@scope%2Fnew-thing": doc, "/@scope/new-thing": doc})
+    found, _ = client.check([dep("@scope/new-thing", "npm")], NOW)
+    assert {s.kind for s in found} == {"new_package", "install_script"}
+    assert "postinstall" in next(s.reason for s in found if s.kind == "install_script")
+
+
+def test_missing_from_registry_is_dependency_confusion_risk(tmp_path):
+    client, _ = registry(tmp_path, {})
+    found, errors = client.check([dep("acme-internal-utils")], NOW)
+    assert [s.kind for s in found] == ["not_on_registry"] and errors == []
+
+
+def test_popular_packages_skip_the_network(tmp_path):
+    client, fake = registry(tmp_path, {})
+    found, _ = client.check([dep("requests", version="2.31.0"), dep("react", "npm")], NOW)
+    assert found == [] and fake.calls == []
+
+
+def test_registry_down_is_an_error_not_silence(tmp_path):
+    client, _ = registry(tmp_path, {"/json": urllib.error.URLError("down")})
+    found, errors = client.check([dep("some-pkg-xyz")], NOW)
+    assert found == [] and len(errors) == 1
+
+
+def test_results_are_cached(tmp_path):
+    client, fake = registry(tmp_path, {"/pypi/old-pkg-xyz/json": pypi_doc("2019-01-01T00:00:00Z", WHEEL)})
+    client.check([dep("old-pkg-xyz")], NOW)
+    client.check([dep("old-pkg-xyz")], NOW)
+    assert len(fake.calls) == 1
+
+
+def test_typosquat_severity_lower_for_version_digit_suffix():
+    found = check_names([dep("reqeusts"), dep("elasticsearch9")])
+    assert [(s.dependency.name, s.severity) for s in found] == [
+        ("reqeusts", "high"),
+        ("elasticsearch9", "medium"),
+    ]

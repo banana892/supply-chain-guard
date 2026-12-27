@@ -4,59 +4,19 @@ A failed lookup is never treated as "no vulnerabilities": the package is reporte
 and the scan as incomplete.
 """
 
-import json
-import time
-import urllib.error
-import urllib.request
-from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
 
-from .cache import JsonCache
 from .models import Dependency, Finding
+from .net import FetchError, JsonClient
 
 API = "https://api.osv.dev/v1"
 BATCH_SIZE = 1000  # OSV's limit per querybatch call
 QUERY_TTL = 3600  # new advisories appear daily; one batch call is cheap, so keep this short
 MAX_PAGES = 50
 
-Transport = Callable[[str, str, dict | None], dict]
 
-
-class OSVError(Exception):
-    pass
-
-
-def http_transport(method: str, url: str, body: dict | None) -> dict:
-    data = json.dumps(body).encode() if body is not None else None
-    headers = {"Content-Type": "application/json", "User-Agent": "supply-chain-guard"}
-    req = urllib.request.Request(url, data=data, method=method, headers=headers)
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.load(resp)
-
-
-class OSVClient:
-    def __init__(self, cache: JsonCache, transport: Transport = http_transport, retries=3, backoff=1.0):
-        self.cache = cache
-        self.transport = transport
-        self.retries = retries
-        self.backoff = backoff
-
-    def _call(self, method: str, url: str, body: dict | None = None) -> dict:
-        last: Exception | None = None
-        for attempt in range(self.retries):
-            try:
-                return self.transport(method, url, body)
-            except urllib.error.HTTPError as e:  # subclass of URLError, so it must come first
-                if e.code < 500 and e.code != 429:
-                    raise OSVError(f"HTTP {e.code} from {url}") from e
-                last = e
-            except (OSError, ValueError) as e:  # URLError, timeouts, bad JSON
-                last = e
-            if attempt < self.retries - 1:
-                time.sleep(self.backoff * 2**attempt)
-        raise OSVError(f"{url}: {last}")
-
+class OSVClient(JsonClient):
     def _batch(self, deps: list[Dependency]) -> list[list[dict]]:
         """Vulnerability refs ({id, modified}) for each dep, following OSV's per-query pagination."""
         queries = [
@@ -74,7 +34,7 @@ class OSVClient:
             }
             results = self._call("POST", f"{API}/querybatch", body).get("results")
             if not isinstance(results, list) or len(results) != len(pending):
-                raise OSVError("unexpected querybatch response")
+                raise FetchError("unexpected querybatch response")
             nxt = []
             for i, r in zip(pending, results, strict=True):
                 out[i] += [{"id": v["id"], "modified": v.get("modified")} for v in r.get("vulns", [])]
@@ -82,7 +42,7 @@ class OSVClient:
                     tokens[i] = r["next_page_token"]
                     nxt.append(i)
             pending = nxt
-        raise OSVError("too many result pages")
+        raise FetchError("too many result pages")
 
     def _details(self, ref: dict) -> dict:
         key = "vuln:" + ref["id"]
@@ -112,7 +72,7 @@ class OSVClient:
             chunk = todo[start : start + BATCH_SIZE]
             try:
                 results = self._batch(chunk)
-            except (OSVError, KeyError, TypeError, AttributeError) as e:
+            except (FetchError, KeyError, TypeError, AttributeError) as e:
                 errors.append(f"OSV query failed for {len(chunk)} packages: {e}")
                 unchecked += [(d, "OSV query failed") for d in chunk]
                 continue
@@ -142,7 +102,7 @@ class OSVClient:
     def _safe_details(self, ref: dict) -> dict | None:
         try:
             return self._details(ref)
-        except OSVError:
+        except FetchError:
             return None
 
 
