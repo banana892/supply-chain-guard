@@ -182,3 +182,55 @@ def test_live_osv(tmp_path):
     result = scan(tmp_path, OSVClient(JsonCache(None, enabled=False)))
     print(json.dumps([f.vuln["id"] for f in result.findings]))
     assert result.complete and result.findings
+
+
+class FakeRegistry:
+    """Registry stand-in: reverse dependencies, no suspicious signals, and a list of failed lookups."""
+
+    def __init__(self, required_by, failed):
+        self.required_by, self.failed = required_by, failed
+
+    def requirements(self, deps):
+        return self.required_by, self.failed
+
+    def check(self, deps):
+        return [], []
+
+    def soften(self, suspicious):
+        return suspicious
+
+
+def test_scan_uses_reverse_dependencies_and_reports_missing_lists(tmp_path):
+    (tmp_path / "requirements.txt").write_text("flask==0.12.2\nrequests==2.19.0\n")
+    (tmp_path / "app.py").write_text("import flask\n")
+    osv = client(FakeOSV({("requests", "2.19.0"): [VULN]}), tmp_path)
+    result = scan(tmp_path, osv, FakeRegistry({"requests": ["flask"]}, ["flask"]))
+    assert result.findings[0].reachability.status == "unknown"
+    assert "flask depends on it" in result.findings[0].reachability.reason
+    assert any("no dependency list from PyPI for flask" in n for n in result.notes)
+    assert result.complete  # a missing dependency list is a note, never a lookup failure
+
+
+def test_http_transport_returns_json_or_text(monkeypatch):
+    from supply_chain_guard import net
+
+    class Response(io.BytesIO):
+        def __init__(self, body, content_type):
+            super().__init__(body)
+            self.headers = {"Content-Type": content_type}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    replies = iter(
+        [Response(b'{"ok": 1}', "application/json"), Response(b"Requires-Dist: x\n", "text/plain")]
+    )
+    sent = []
+    monkeypatch.setattr(net.urllib.request, "urlopen", lambda req, timeout: sent.append(req) or next(replies))
+    assert net.http_transport("POST", "https://x/q", {"a": 1}) == {"ok": 1}
+    assert net.http_transport("GET", "https://x/m.metadata", None) == {"text": "Requires-Dist: x\n"}
+    assert sent[0].data == b'{"a": 1}' and sent[1].data is None
+    assert sent[0].get_header("User-agent") == "supply-chain-guard"  # generic: no user or project details

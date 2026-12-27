@@ -34,8 +34,13 @@ jobs:
         run: |
           ruff check .
           ruff format --check .
-      - name: Test
-        run: pytest -q
+      - name: Test (fails below the coverage floor in pyproject.toml)
+        run: pytest -q --cov --cov-report=json --cov-report=term
+      - name: Coverage badge is up to date
+        if: matrix.python-version == '3.12'
+        run: |
+          python scripts/coverage_badge.py --check
+          python -m coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
 
   workflow-security:
     name: Workflow security (zizmor)

@@ -21,6 +21,15 @@ scg = "supply_chain_guard.cli:main"
 [tool.pytest.ini_options]
 pythonpath = ["src"]  # CI runs from source, like the Action: no unpinned build backend
 
+[tool.coverage.run]
+source = ["supply_chain_guard"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 93  # CI fails below this; the badge in docs/coverage.svg shows the current value
+show_missing = true
+skip_covered = true
+
 [tool.ruff]
 line-length = 110
 target-version = "py311"

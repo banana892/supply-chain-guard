@@ -6,3 +6,5 @@ __pycache__/
 .scg-cache/
 dist/
 build/
+coverage.json
+.coverage

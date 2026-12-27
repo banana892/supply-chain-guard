@@ -1,6 +1,7 @@
 # Supply Chain Guard
 
 [![CI](https://github.com/banana892/supply-chain-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/banana892/supply-chain-guard/actions/workflows/ci.yml)
+[![coverage](docs/coverage.svg)](#development)
 
 A dependency checker for pull requests. It reads a project's Python and npm dependencies, finds known
 vulnerabilities, checks whether your code actually uses the vulnerable package, ranks what it finds and
@@ -165,11 +166,13 @@ written first. The full write-up, including what the numbers can't show, is in *
 
 ```sh
 pip install -e ".[dev]"   # or exactly what CI uses: pip install --require-hashes -r requirements-dev.txt
-pytest -q                 # 202 tests, offline (SCG_LIVE=1 adds a live OSV test)
+pytest -q --cov           # 206 tests, offline (SCG_LIVE=1 adds a live OSV test); fails below 93% branch coverage
 ruff check . && ruff format --check .
+pytest -q --cov --cov-report=json && python scripts/coverage_badge.py   # refresh the badge
 pip install -e ".[eval]" && python eval/run_eval.py   # evaluation, needs network
 ```
 
+The coverage badge is a file in this repo, checked by CI, so no third-party service or token is involved.
 All test data is fake. Test secrets are built by joining strings, so the repository never contains a full
 token-shaped value. The evaluation's typosquats are names only, and nothing scanned is ever installed.
 
