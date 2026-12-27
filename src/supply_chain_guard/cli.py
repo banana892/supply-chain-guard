@@ -8,36 +8,17 @@ from .cache import JsonCache
 from .discover import collect
 from .models import ScanResult
 from .osv import OSVClient
+from .reports import to_cyclonedx, to_html, to_json, to_sarif
 from .scan import scan
 from .suspicious import RegistryClient
 
 EXIT_OK, EXIT_FINDINGS, EXIT_USAGE, EXIT_INCOMPLETE = 0, 1, 2, 3
-
-
-def _result_dict(r: ScanResult) -> dict:
-    return {
-        "status": "complete" if r.complete else "incomplete",
-        "findings": [
-            {
-                **asdict(f.dependency),
-                "id": f.vuln["id"],
-                "aliases": f.vuln.get("aliases", []),
-                "summary": f.vuln.get("summary", ""),
-                "reachability": asdict(f.reachability) if f.reachability else None,
-                "score": asdict(f.score) if f.score else None,
-            }
-            for f in r.findings
-        ],
-        "unchecked": [{**asdict(d), "reason": why} for d, why in r.unchecked],
-        "suspicious": [
-            {**asdict(x.dependency), **{k: v for k, v in asdict(x).items() if k != "dependency"}}
-            for x in r.suspicious
-        ],
-        "secrets": [asdict(x) for x in r.secrets],
-        "notes": r.notes,
-        "warnings": r.warnings,
-        "errors": r.errors,
-    }
+REPORTS = {
+    "json": "a JSON report",
+    "sarif": "SARIF 2.1.0",
+    "sbom": "a CycloneDX 1.6 SBOM",
+    "html": "an HTML report",
+}
 
 
 def _print_result(r: ScanResult) -> None:
@@ -83,9 +64,13 @@ def main(argv: list[str] | None = None) -> int:
 
     deps_cmd = sub.add_parser("deps", help="list the dependencies found in a project")
     scan_cmd = sub.add_parser("scan", help="check dependencies for known vulnerabilities (OSV.dev)")
-    for p in (deps_cmd, scan_cmd):
-        p.add_argument("path", nargs="?", default=".", type=Path)
-        p.add_argument("--json", action="store_true", help="print JSON instead of text")
+    deps_cmd.add_argument("path", nargs="?", default=".", type=Path)
+    deps_cmd.add_argument("--json", action="store_true", help="print JSON instead of text")
+    scan_cmd.add_argument("path", nargs="?", default=".", type=Path)
+    for flag, what in REPORTS.items():
+        scan_cmd.add_argument(
+            f"--{flag}", nargs="?", const="-", metavar="FILE", help=f"write {what} ('-' = stdout)"
+        )
     scan_cmd.add_argument("--cache-dir", type=Path, help="default: ~/.cache/supply-chain-guard")
     scan_cmd.add_argument("--no-cache", action="store_true")
     scan_cmd.add_argument("--no-registry", action="store_true", help="skip PyPI/npm metadata lookups")
@@ -109,9 +94,21 @@ def main(argv: list[str] | None = None) -> int:
 
     cache = JsonCache(args.cache_dir, enabled=not args.no_cache)
     result = scan(args.path, OSVClient(cache), RegistryClient(cache), use_registry=not args.no_registry)
-    if args.json:
-        print(json.dumps(_result_dict(result), indent=2))
-    else:
+    builders = {
+        "json": lambda: json.dumps(to_json(result), indent=2),
+        "sarif": lambda: json.dumps(to_sarif(result, args.path), indent=2),
+        "sbom": lambda: json.dumps(to_cyclonedx(result, args.path), indent=2),
+        "html": lambda: to_html(result, args.path),
+    }
+    to_stdout = False
+    for flag, build in builders.items():
+        target = getattr(args, flag)
+        if target == "-":
+            print(build())
+            to_stdout = True
+        elif target:
+            Path(target).write_text(build() + "\n", encoding="utf-8")
+    if not to_stdout:
         _print_result(result)
     # Until a policy file exists (stage 7): fail on vulnerabilities, secrets and medium/high suspicions.
     if result.findings or result.secrets or any(x.severity != "low" for x in result.suspicious):
