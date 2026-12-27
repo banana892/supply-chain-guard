@@ -223,7 +223,7 @@ def test_direct_dependency_required_by_another_package_is_unknown(tmp_path):
     deps = [werkzeug, flask]
     index = project(tmp_path, {"app.py": "import flask\n"})
     r = assess(Finding(werkzeug, NO_FUNC_VULN), index, deps, {"werkzeug": ["flask"]})
-    assert r.status == UNKNOWN and "flask requires it" in r.reason
+    assert r.status == UNKNOWN and "flask depends on it" in r.reason
     # without that knowledge it stays not_found
     assert assess(Finding(werkzeug, NO_FUNC_VULN), index, deps, {}).status == NOT_FOUND
 
@@ -239,3 +239,52 @@ def test_dispatching_call_turns_function_level_not_found_into_unknown(tmp_path):
     assert (
         assess(Finding(pillow, decoder_bug), project(tmp_path / "b", only_new), [pillow]).status == NOT_FOUND
     )
+
+
+@pytest.mark.parametrize(
+    "dist,code,advisory,expected",
+    [
+        # Fernet calls Cipher.update internally
+        (
+            "cryptography",
+            "from cryptography.fernet import Fernet\nFernet(k).encrypt(b)\n",
+            "Overflow in `update()` when encrypting large values.",
+            REACHABLE,
+        ),
+        # ... but not update_into, which only direct users call
+        (
+            "cryptography",
+            "from cryptography.fernet import Fernet\nFernet(k).encrypt(b)\n",
+            "Memory corruption in `update_into()`.",
+            NOT_FOUND,
+        ),
+        (
+            "requests",
+            "import requests\nrequests.get(u)\n",
+            "Temp file reuse in `extract_zipped_paths()`.",
+            REACHABLE,
+        ),
+        (
+            "requests",
+            "import requests\nrequests.get(u)\n",
+            "Problem with `requests.Session()` and verify=False.",
+            NOT_FOUND,
+        ),
+        # importing django.http means requests are being handled
+        (
+            "django",
+            "from django.http import JsonResponse\n",
+            "Quadratic time in `parse_header_parameters()`.",
+            REACHABLE,
+        ),
+        ("django", "from django.http import JsonResponse\n", "SQL injection via `Trunc()`.", NOT_FOUND),
+    ],
+)
+def test_known_internal_calls(tmp_path, dist, code, advisory, expected):
+    dep = Dependency(dist, "1.0", "PyPI", True, "requirements.txt")
+    r = assess(
+        Finding(dep, {"id": "GHSA-fake-9", "details": advisory}), project(tmp_path, {"app.py": code}), [dep]
+    )
+    assert r.status == expected
+    if expected == REACHABLE:
+        assert "through the library" in r.reason and r.level == "function" and r.evidence

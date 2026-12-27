@@ -22,7 +22,9 @@ def http_transport(method: str, url: str, body: dict | None) -> dict:
     headers = {"Content-Type": "application/json", "User-Agent": "supply-chain-guard"}
     req = urllib.request.Request(url, data=data, method=method, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.load(resp)
+        if "json" in resp.headers.get("Content-Type", "json"):
+            return json.load(resp)
+        return {"text": resp.read(1_000_000).decode("utf-8", errors="replace")}  # e.g. wheel METADATA
 
 
 class JsonClient:

@@ -1,0 +1,8 @@
+requests==2.25.0
+urllib3==1.26.2
+idna==2.10
+chardet==3.0.4
+certifi==2020.12.5
+elasticsearch7==7.10.1
+pyopenssl==19.1.0
+cryptography==3.3.2

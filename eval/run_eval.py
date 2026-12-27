@@ -250,7 +250,8 @@ def evaluate_project(src: Path, work: Path, rng: random.Random) -> dict:
     scg, scg_secs = run_scg(project, work / "scg-cache")
     result = {
         "name": src.name,
-        "unseen": bool(expected.get("unseen")),
+        # unseen = added for this version, after its fixes: the fair test of them
+        "unseen": expected.get("added_in") == version("supply-chain-guard"),
         "description": expected["description"],
         "packages": len(packages),
         "advisories": sum(len(g) for g in truth.values()),
@@ -335,7 +336,7 @@ def evaluate_project(src: Path, work: Path, rng: random.Random) -> dict:
 
 def function_level(row: dict) -> bool:
     """The package is imported and the advisory names functions the code was not seen calling."""
-    return row["reason"].startswith(("imported, but", "no direct use of"))
+    return row["reason"].startswith(("imported, but", "no direct use of", "reaches "))
 
 
 def package_verdicts(projects: list[dict]) -> list[dict]:
@@ -377,7 +378,13 @@ def group_metrics(projects: list[dict]) -> dict:
     verdicts = package_verdicts(projects)
     reach = package_confusion(verdicts)
     reach |= {"recall": ratio(reach["tp"], reach["tp"] + reach["fn"]), "packages": verdicts}
-    rows = [r for p in projects for r in p["reachability"] if function_level(r)]
+    # every hand-labelled advisory counts, whatever the tool said, so wrong "reachable" claims are scored too
+    rows = [
+        r
+        for p in projects
+        for r in p["reachability"]
+        if function_level(r) or r["function_truth"] != "unlabelled"
+    ]
     cells = {"dismissed_correct": 0, "dismissed_wrong": 0, "kept_reachable": 0, "kept_noise": 0}
     other = {"unclear": 0, "unlabelled": 0}
     wrong = []
@@ -434,14 +441,14 @@ def group_markdown(n: int, title: str, g: dict, P: list[dict]) -> list[str]:
             for v in r["packages"]
         ],
         "",
-        "### Reachability: imported, but the advisory's function was not seen being called",
+        "### Reachability: advisories that name a function (hand-labelled per advisory)",
         "",
         f"{fd['total']} findings. Each was judged by hand from the advisory summary (one annotator, labels in "
         "each project's expected.toml):",
         "",
         "| | Truth: reachable | Truth: not reachable |",
         "|---|---|---|",
-        f"| Kept in view (unknown) | {fd['kept_reachable']} (correct) | {fd['kept_noise']} (noise) |",
+        f"| Kept in view (reachable or unknown) | {fd['kept_reachable']} (correct) | {fd['kept_noise']} (noise) |",
         f"| Dismissed (not_found) | {fd['dismissed_wrong']} (**wrong**) | {fd['dismissed_correct']} (correct) |",
         "",
         f"Unclear: {fd['unclear']}. Not labelled yet (new advisories): {fd['unlabelled']}. "
@@ -524,8 +531,8 @@ def write_markdown(results: dict) -> str:
                     f"- **{p['name']} / {tool}**: missed {m['misses'] or 'none'}; extra {m['extras'] or 'none'}"
                 )
     titles = {
-        "original": "Original projects (the 0.2.0 fixes were designed while looking at these: optimistic)",
-        "unseen": "Unseen projects (added after the fixes, labels written first: the fair test)",
+        "original": f"Earlier projects (the {results['versions']['scg']} fixes were designed while looking at these: optimistic)",
+        "unseen": f"Projects added for {results['versions']['scg']} (after its fixes, labels written first: the fair test)",
     }
     n = 1
     for name, g in results["groups"].items():

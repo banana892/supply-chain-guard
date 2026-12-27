@@ -1,13 +1,16 @@
 # Evaluation
 
-Two rounds, both run on 2026-12-27 with pip-audit 2.10.1 (Python 3.15.3):
+Three rounds, all run on 2026-12-27 with pip-audit 2.10.1 (Python 3.15.3). Each round after the first
+fixes what the previous one found, and adds a new project (labels written first) as the fair test:
 
 1. **0.1.0**: the first evaluation, which found three weaknesses (sections below "The projects").
-2. **0.2.0**: fixes for them, tested on the original projects *and* on a new project the fixes had never
-   seen ([jump to it](#version-020-fixing-the-weaknesses)).
+2. **0.2.0**: fixes for them ([jump](#version-020-fixing-the-weaknesses)), fair test: `fastapi-upload`.
+3. **0.3.0**: fixes for what 0.2.0 still missed ([jump](#version-030-fixing-what-020-still-missed)),
+   fair test: `requests-client`.
 
-Generated numbers: [eval/RESULTS.md](eval/RESULTS.md) (0.2.0) and [eval/RESULTS-0.1.0.md](eval/RESULTS-0.1.0.md),
-with raw data in [eval/results/](eval/results/). To reproduce (needs network):
+Generated numbers: [eval/RESULTS.md](eval/RESULTS.md) (0.3.0), [eval/RESULTS-0.2.0.md](eval/RESULTS-0.2.0.md)
+and [eval/RESULTS-0.1.0.md](eval/RESULTS-0.1.0.md), with raw data in [eval/results/](eval/results/).
+To reproduce (needs network):
 
 ```sh
 pip install -e ".[dev,eval]"
@@ -16,7 +19,7 @@ python eval/run_eval.py
 
 ## Read this first: what these numbers can and cannot show
 
-- **Small and hand-made.** Five projects (six from 0.2.0), 39 packages (47), 306 advisories (385). I wrote the projects myself and I also
+- **Small and hand-made.** Five projects at first, seven by 0.3.0 (55 packages, 421 advisories). I wrote the projects myself and I also
   wrote the tool, so they may be easier for it than real code. Treat the numbers as a sanity check, not a benchmark.
 - **The vulnerability ground truth is OSV itself.** Both tools read OSV, so "recall 1.00" means "it found
   everything OSV knows for the packages it read". It does not mean "found every real vulnerability".
@@ -37,6 +40,7 @@ python eval/run_eval.py
 | npm-web | package-lock.json v3 with nested and hoisted copies; a fake typosquat (`lodahs`) with an install script |
 | tricky-reach | aliased import with a different import name (`from PIL import Image as Img`); a plugin loader using `importlib`; a package used only in tests |
 | secrets-squats | 5 planted suspicious names among 7 legitimate ones; 7 fake secrets; about a dozen look-alike decoys |
+| requests-client (0.3.0) | Added after the 0.3.0 fixes: requests through a Session, a legitimate digit-suffix package (`elasticsearch7`), TLS packages installed but unused |
 | fastapi-upload (0.2.0) | Added after the fixes, as a fair test: framework packages used only through FastAPI/uvicorn, Pillow opened from uploads, new secret decoys |
 
 ## Results (0.1.0)
@@ -177,3 +181,68 @@ is close to zero.
 - Read dependency lists from installed metadata (`.venv`) when PyPI has none.
 - Add more dispatch entries (for example XML parsers), each backed by an evaluation case.
 - Fix the `elasticsearch8` digit-suffix false alarm (allow a digit suffix when the name is itself popular).
+
+## Version 0.3.0: fixing what 0.2.0 still missed
+
+### What changed
+
+1. **Dependency lists for old releases.** When PyPI's JSON API has no list (Flask 0.12.2), the tool reads
+   the wheel's own METADATA file, which PyPI serves separately (PEP 658). It checks the file against the
+   sha256 in PyPI's index and never downloads the package itself. This found Werkzeug and Jinja2.
+2. **Optional extras.** A package another dependency lists only under an extra (FastAPI's `all` includes
+   python-multipart) now counts as "depends on it". It is installed, so most likely for that extra.
+3. **Known internal calls.** The Pillow table became a small table of hand-checked behaviour: Fernet runs
+   `Cipher.update`, every `requests` call goes through the session's proxy and certificate helpers, and
+   importing `django.http` means Django parses headers and cookies. An advisory naming one of those
+   functions is labelled **reachable**, with the path explained.
+4. **Established digit-suffix names.** A name like `elasticsearch8` that has been public for over a year is
+   lowered from medium to low. Malicious copies are usually removed within days. Ordinary typos keep their
+   severity, however old they are.
+
+### Fair test: `requests-client`, added after these fixes
+
+I wrote the labels and the expected results first, then ran the tool.
+
+| Check | Expected | Result |
+|---|---|---|
+| Used packages kept in view (4 with findings) | all | 4 of 4: urllib3, idna and certifi got "unknown" through requests |
+| pyopenssl and cryptography, installed but unused | noise (the extras rule keeps them) | **both kept as unknown: noise**, as predicted |
+| `extract_zipped_paths` advisory | reachable through requests | reachable through the internal-call table |
+| `.netrc` credentials advisory | a miss (not in the table) | reachable: the advisory names no function, so importing is enough. My prediction was wrong |
+| `Session` + `verify=False` advisory | not reachable (never sets verify=False) | **labelled reachable: wrong**. The code uses `Session`, which the advisory names. Using a name is not the same as using it in the vulnerable way |
+| elasticsearch7 | not flagged medium or high | low, as intended |
+| Secrets | 2 found, no false alarms | 2 found, **1 false alarm**: a variable named like a token whose value is just the header name `X-Request-Token` |
+
+### Earlier projects (optimistic, because the fixes were designed while looking at them)
+
+| | 0.1.0 | 0.2.0 | 0.3.0 |
+|---|---|---|---|
+| Used packages kept in view | 8 of 11 | 9 of 11 | 17 of 17 (adds fastapi-upload) |
+| Function level: reachable findings wrongly dismissed | 11 | 3 | 0 |
+| Function level: unreachable findings correctly dismissed | 41 | 23 | 22 |
+| Suspicious-package false alarms | 1 | 1 | 0 |
+| Secret false alarms | 1 | 0 | 0 |
+
+The scoring was also corrected in this round: every hand-labelled advisory is scored now, whatever the tool
+said. Before, only dismissed and "unknown" findings were scored, so a wrong "reachable" was never counted.
+That is how the `Session` mistake above showed up.
+
+### What it means for the build (default policy: fail on P2 and above)
+
+On the six earlier projects:
+
+| | 0.2.0 | 0.3.0 |
+|---|---|---|
+| Really-used findings that would **not** fail the build | 31 | 5 |
+| Unused or unreachable findings that **would** fail the build | 57 | 58 |
+
+In the fair test, all 18 really-used findings were P1 or P2. The cost was 10 noise findings (pyopenssl and
+cryptography) that would fail the build.
+
+### Still open
+
+- **Extras can mislead.** An installed package that no code path uses (pyopenssl) is kept in view because
+  another package lists it as an extra.
+- **Name matches don't check how a function is used.** `Session` is used, but not with `verify=False`.
+- **Header-like values in the generic secret rule** (`X-Request-Token`).
+- **The internal-call table is small** and hand-made. A real call graph through library code would replace it.

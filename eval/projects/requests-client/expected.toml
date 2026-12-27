@@ -1,0 +1,30 @@
+added_in = "0.3.0"  # added after the 0.3.0 fixes, labels written before running them: the fair test
+description = "Added after the 0.3.0 fixes: requests through a Session, a legitimate digit-suffix package, and TLS packages that are installed but unused."
+
+packages = [
+  ["PyPI", "requests", "2.25.0"], ["PyPI", "urllib3", "1.26.2"], ["PyPI", "idna", "2.10"],
+  ["PyPI", "chardet", "3.0.4"], ["PyPI", "certifi", "2020.12.5"], ["PyPI", "elasticsearch7", "7.10.1"],
+  ["PyPI", "pyopenssl", "19.1.0"], ["PyPI", "cryptography", "3.3.2"],
+]
+
+# Written before running the 0.3.0 tool. Expected results are in comments.
+[reachability]
+requests = "used"
+urllib3 = "used"       # requests and elasticsearch7 depend on it (expect unknown)
+idna = "used"          # requests depends on it (expect unknown)
+chardet = "used"
+certifi = "used"       # requests depends on it (expect unknown)
+elasticsearch7 = "used"
+pyopenssl = "unused"     # requests lists it under its 'security' extra; modern Python never injects it (expect unknown: noise)
+cryptography = "unused"  # only pyopenssl needs it (expect unknown: noise)
+
+# requests advisories naming functions, for this code: Session().get(url) on any URL.
+[functions]
+GHSA-9hjg-9r4m-mvj7 = "reachable"      # .netrc lookup runs on every request (expect a miss: not in the internal-call table)
+GHSA-gc5v-m9x4-r6x2 = "reachable"      # extract_zipped_paths runs on every HTTPS request
+GHSA-j8r2-6x86-q33q = "reachable"      # rebuild_proxies runs on every redirect
+GHSA-9wx4-h78v-vm56 = "not_reachable"  # needs verify=False, never set
+
+# Nothing is planted: elasticsearch7 is a real, long-standing package and must not be flagged medium or high.
+[suspicious]
+packages = []

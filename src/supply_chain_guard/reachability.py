@@ -228,20 +228,74 @@ class CodeIndex:
         return out
 
 
-# Calls that run code chosen by the input, so an advisory's "function not called" proves little.
-# shortcut: only Pillow so far; add entries as other libraries show the same pattern in evaluations.
-DISPATCHERS = {
-    "pillow": [("PIL.Image", "open", "Image.open runs the format decoder chosen by the file's contents")],
-}
+# What runs inside a library when your code uses it, so "the advisory's function is not called by your
+# code" proves little. Each entry: (package, module your code imports, calls that trigger it, or None if
+# importing the module is enough, what runs inside, advisory names it reaches, or None when the input
+# decides what runs). Known, hand-checked behaviour only.
+# shortcut: a small hand-made table, grow it from evaluation cases (a real call graph is the upgrade).
+INTERNAL_CALLS = [
+    (
+        "pillow",
+        "PIL.Image",
+        {"open"},
+        "Image.open runs the format decoder chosen by the file's contents",
+        None,
+    ),
+    (
+        "cryptography",
+        "cryptography.fernet",
+        {"Fernet", "MultiFernet"},
+        "Fernet encrypts and decrypts through Cipher",
+        {"Cipher", "update", "finalize", "encryptor", "decryptor"},
+    ),
+    (
+        "requests",
+        "requests",
+        {"get", "post", "put", "patch", "delete", "head", "options", "request", "Session", "session"},
+        "every request goes through Session and its proxy, auth and certificate handling",
+        {
+            "extract_zipped_paths",
+            "merge_environment_settings",
+            "should_bypass_proxies",
+            "get_environ_proxies",
+            "rebuild_auth",
+            "rebuild_proxies",
+            "resolve_redirects",
+        },
+    ),
+    (
+        "django",
+        "django.http",
+        None,
+        "Django parses every request's headers, cookies and body before your view runs",
+        {
+            "parse_header_parameters",
+            "parse_header",
+            "parse_cookie",
+            "MultiPartParser",
+            "QueryDict",
+            "get_host",
+            "split_domain_port",
+            "validate_host",
+        },
+    ),
+]
 
 
-def _dispatcher_call(dist: str, importers) -> tuple[str, list[str]] | None:
-    for module, func, why in DISPATCHERS.get(str(canonicalize_name(dist)), []):
-        where = [
-            f"{f.path}:{line}" for f, _ in importers if module in f.imports for n, line in f.refs if n == func
-        ]
-        if where:
-            return why, sorted(set(where))
+def _internal_call(dist: str, importers, strong: list[str]):
+    """(what runs inside, where your code triggers it, advisory names reached; [] = input decides) or None."""
+    name = str(canonicalize_name(dist))
+    for pkg, module, calls, why, reaches in INTERNAL_CALLS:
+        if pkg != name:
+            continue
+        files = [(f, line) for f, line in importers if module in f.imports]
+        if calls is None:
+            where = [f"{f.path}:{f.imports[module]}" for f, _ in files]
+        else:
+            where = [f"{f.path}:{line}" for f, _ in files for n, line in f.refs if n in calls]
+        reached = [] if reaches is None else sorted(set(strong) & reaches)
+        if where and (reaches is None or reached):
+            return why, sorted(set(where)), reached
     return None
 
 
@@ -265,8 +319,8 @@ def assess(
         if users:
             return Reachability(
                 UNKNOWN,
-                f"not imported by your code, but {', '.join(sorted(users)[:3])} requires it, "
-                "and that package's code is not analyzed",
+                f"not imported by your code, but {', '.join(sorted(users)[:3])} depends on it, "
+                "and code inside packages is not analyzed",
             )
         if index.dynamic:
             return Reachability(UNKNOWN, "no import found, but your code uses dynamic imports")
@@ -291,8 +345,15 @@ def assess(
     if hits:
         used, where = sorted({n for n, _ in hits}), sorted({w for _, w in hits})
         return Reachability(REACHABLE, f"uses {', '.join(used)}, named in the advisory", "function", where)
-    if strong and (dispatch := _dispatcher_call(dep.name, importers)):
-        why, where = dispatch
+    if strong and (inside := _internal_call(dep.name, importers, strong)):
+        why, where, reached = inside
+        if reached:
+            return Reachability(
+                REACHABLE,
+                f"reaches {', '.join(reached)} (named in the advisory) through the library: {why}",
+                "function",
+                where,
+            )
         return Reachability(
             UNKNOWN,
             f"no direct use of {', '.join(strong)} (named in the advisory), but your code calls a function "

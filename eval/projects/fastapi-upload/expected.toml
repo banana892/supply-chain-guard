@@ -1,4 +1,4 @@
-unseen = true  # added after the fixes in 0.2.0: the fair test of them
+added_in = "0.2.0"  # added after the 0.2.0 fixes: the fair test of them
 description = "Added after the reachability/secret fixes, to test them on unseen code: FastAPI upload service, Pillow opened from uploaded bytes."
 
 packages = [

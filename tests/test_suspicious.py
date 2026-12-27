@@ -206,9 +206,63 @@ def test_requirements_build_reverse_dependency_map(tmp_path):
         "jinja2": ["Flask"],
         "itsdangerous": ["Flask"],
         "importlib-metadata": ["Flask"],
+        "pytest": ["Flask (optional extra 'dev')"],
     }
     assert failed == ["lonely", "ancient"]
     assert not any("ruff" in u for u in fake.calls)  # unpinned: no version to look up
     calls = len(fake.calls)
     assert reg.requirements([flask, old])[1] == ["ancient"]
     assert len(fake.calls) == calls  # both answers cached
+
+
+def test_requirements_fall_back_to_wheel_metadata(tmp_path):
+    import hashlib
+
+    old = Dependency("flask", "0.12.2", "PyPI", True, "requirements.txt")
+    meta = (
+        "Metadata-Version: 2.0\nName: Flask\nRequires-Dist: Werkzeug (>=0.7)\nRequires-Dist: Jinja2 (>=2.4)\n"
+        "\nRequires-Dist: not-a-header-this-is-the-description\n"
+    )
+    good = hashlib.sha256(meta.encode()).hexdigest()
+
+    def index(sha):
+        files = [
+            ("Flask-0.12.2.tar.gz", False),
+            ("Flask-0.12.1-py2.py3-none-any.whl", {"sha256": "x"}),
+            ("Flask-0.12.2-py2.py3-none-any.whl", {"sha256": sha}),
+        ]
+        return {"files": [{"filename": f, "url": f"https://f/{f}", "core-metadata": m} for f, m in files]}
+
+    docs = {
+        "/flask/0.12.2/json": {"info": {"requires_dist": None}},
+        "Flask-0.12.2-py2.py3-none-any.whl.metadata": {"text": meta},
+    }
+    reg, fake = registry(tmp_path / "ok", docs | {"vnd.pypi.simple.v1+json": index(good)})
+    assert reg.requirements([old]) == ({"werkzeug": ["flask"], "jinja2": ["flask"]}, [])
+    assert not any("0.12.1" in u for u in fake.calls)  # other versions' wheels are not read
+
+    # a metadata file that does not match the index's hash is not trusted
+    reg, _ = registry(tmp_path / "bad", docs | {"vnd.pypi.simple.v1+json": index("0" * 64)})
+    assert reg.requirements([old]) == ({}, ["flask"])
+
+
+def test_soften_lowers_only_established_digit_suffix_names(tmp_path):
+    now = datetime(2026, 12, 27, tzinfo=UTC)
+    old = Dependency("elasticsearch8", "1.0.0", "PyPI", True, "requirements.txt")
+    young = Dependency("elasticsearch9", "1.0.0", "PyPI", True, "requirements.txt")
+    squat = Dependency("reqeusts", "1.0.0", "PyPI", True, "requirements.txt")
+    reg, _ = registry(
+        tmp_path,
+        {
+            "/elasticsearch8/json": pypi_doc("2021-11-29T00:00:00Z", WHEEL),
+            "/elasticsearch9/json": pypi_doc("2026-11-01T00:00:00Z", WHEEL),
+            "/reqeusts/json": pypi_doc("2015-01-01T00:00:00Z", WHEEL),
+        },
+    )
+    signals = {s.dependency.name: s for s in reg.soften(check_names([old, young, squat]), now)}
+    assert (
+        signals["elasticsearch8"].severity == "low"
+        and "public since 2021-11-29" in signals["elasticsearch8"].reason
+    )
+    assert signals["elasticsearch9"].severity == "medium"  # under a year old
+    assert signals["reqeusts"].severity == "high"  # not a digit-suffix name: age never excuses a typo

@@ -41,7 +41,7 @@ def scan(
     suspicious = check_names(deps)
     if use_registry:
         found, reg_errors = registry.check(deps)
-        suspicious += found
+        suspicious = registry.soften(suspicious + found)
         errors += reg_errors
     else:
         notes.append(

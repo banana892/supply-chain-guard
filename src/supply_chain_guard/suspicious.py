@@ -2,6 +2,8 @@
 or a name nobody owns on the public registry. Registry metadata is read; packages are never installed.
 """
 
+import hashlib
+import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from functools import cache
@@ -9,7 +11,8 @@ from importlib.resources import files
 from urllib.parse import quote
 
 from packaging.requirements import InvalidRequirement, Requirement
-from packaging.utils import canonicalize_name
+from packaging.utils import InvalidWheelFilename, canonicalize_name, parse_wheel_filename
+from packaging.version import InvalidVersion, Version
 
 from .models import Dependency, Suspicion
 from .net import FetchError, JsonClient
@@ -17,6 +20,7 @@ from .net import FetchError, JsonClient
 TARGETS = 1000  # squatters aim at the most-downloaded names
 MIN_NAME_LEN = 5  # short names are one edit from too many real packages
 NEW_PACKAGE_DAYS = 30
+ESTABLISHED_DAYS = 365  # a digit-suffix name public this long is probably a versioned project
 MISSING_TTL = 3600  # a free name can be claimed at any time; everything else we read never changes
 INSTALL_HOOKS = ("preinstall", "install", "postinstall")
 
@@ -89,14 +93,17 @@ def typosquat_target(dep: Dependency) -> str | None:
     return next((t for t in popular(dep.ecosystem)[:TARGETS] if one_edit_apart(dep.name, t)), None)
 
 
+def digit_variant(name: str, target: str) -> bool:
+    return name.rstrip("0123456789") == target.rstrip("0123456789")
+
+
 def check_names(deps: list[Dependency]) -> list[Suspicion]:
     """Checks that need no network: typosquatting and npm install scripts from the lockfile."""
     out = []
     for d in deps:
         if target := typosquat_target(d):
             # foo2 next to foo is a common legitimate naming pattern (gitdb2, elasticsearch8)
-            digit_suffix = d.name.rstrip("0123456789") == target.rstrip("0123456789")
-            severity = "medium" if digit_suffix else "high"
+            severity = "medium" if digit_variant(d.name, target) else "high"
             reason = f"name is one typo away from the popular package '{target}'"
             out.append(Suspicion(d, "typosquat", severity, reason))
         elif hit := affix_target(d):
@@ -113,6 +120,9 @@ def _install_hook(d: Dependency, how: str) -> Suspicion:
     return Suspicion(
         d, "install_script", "low" if is_popular(d) else "medium", f"runs code at install time: {how}"
     )
+
+
+EXTRA = re.compile(r"""extra\s*==\s*['"]([^'"]+)['"]""")
 
 
 class RegistryClient(JsonClient):
@@ -137,34 +147,68 @@ class RegistryClient(JsonClient):
         self.cache.set(key, info)
         return info
 
-    def _requires(self, d: Dependency) -> list[str] | None:
-        """Names a released PyPI version depends on, without optional extras; None when PyPI has no
-        dependency metadata for it (common for old releases), which is not the same as "none".
+    def _wheel_requires(self, d: Dependency) -> list[str] | None:
+        """Requires-Dist lines from a wheel's own METADATA file, which PyPI serves on its own (PEP 658),
+        so nothing is downloaded or installed. Used when the JSON API has no list (old releases)."""
+        index = self._call(
+            "GET", f"https://pypi.org/simple/{d.name}/?format=application/vnd.pypi.simple.v1+json"
+        )
+        for f in index.get("files", []):
+            meta = f.get("core-metadata") or f.get("dist-info-metadata")
+            if not f["filename"].endswith(".whl") or not isinstance(meta, dict):
+                continue
+            try:
+                if parse_wheel_filename(f["filename"])[1] != Version(d.version):
+                    continue
+            except (InvalidWheelFilename, InvalidVersion):
+                continue
+            text = self._call("GET", f["url"] + ".metadata")["text"]
+            if hashlib.sha256(text.encode()).hexdigest() != meta.get("sha256"):
+                return None  # not the file the index describes: trust nothing in it
+            headers = text.split("\n\n", 1)[0]
+            return [
+                ln.split(":", 1)[1].strip()
+                for ln in headers.splitlines()
+                if ln.lower().startswith("requires-dist:")
+            ]
+        return None
+
+    def _requires(self, d: Dependency) -> dict[str, list[str]] | None:
+        """{dependency: [extras that pull it in; "" = always]} for a released PyPI version, or None when
+        no dependency list can be found, which is not the same as "no dependencies".
         Cached for good: a published version's metadata does not change."""
-        key = f"requires:PyPI:{d.name}:{d.version}"
+        key = f"requires:v2:PyPI:{d.name}:{d.version}"
         cached = self.cache.get(key)
         if cached is not None:
             return cached["requires"]
-        info = self._call("GET", f"https://pypi.org/pypi/{d.name}/{d.version}/json")["info"]
-        if info.get("requires_dist") is None:
-            self.cache.set(key, {"requires": None})
-            return None
-        names = set()
-        for line in info["requires_dist"]:
+        lines = self._call("GET", f"https://pypi.org/pypi/{d.name}/{d.version}/json")["info"].get(
+            "requires_dist"
+        )
+        if lines is None:
             try:
-                req = Requirement(line)
-            except InvalidRequirement:
-                continue
-            # shortcut: extras the project asked for (pkg[extra]) are ignored, upgrade if that causes misses
-            if req.marker is None or "extra" not in str(req.marker):
-                names.add(str(canonicalize_name(req.name)))
-        self.cache.set(key, {"requires": sorted(names)})
-        return sorted(names)
+                lines = self._wheel_requires(d)
+            except FetchError as e:
+                if e.status != 404:  # a 404 is a lasting answer (no wheel listing); other errors are retried
+                    raise
+        out: dict[str, list[str]] | None = None
+        if lines is not None:
+            found: dict[str, set[str]] = {}
+            for line in lines:
+                try:
+                    req = Requirement(line)
+                except InvalidRequirement:
+                    continue
+                extra = EXTRA.search(str(req.marker)) if req.marker else None
+                found.setdefault(str(canonicalize_name(req.name)), set()).add(extra.group(1) if extra else "")
+            out = {n: sorted(e) for n, e in found.items()}
+        self.cache.set(key, {"requires": out})
+        return out
 
     def requirements(self, deps: list[Dependency]) -> tuple[dict[str, list[str]], list[str]]:
-        """({package: [project packages that require it]}, [packages whose dependencies are unknown:
-        lookup failed or PyPI has no metadata]). Lets reachability tell "unused" from "used only
-        through another package"."""
+        """({package: [project packages that require it]}, [packages whose dependencies are unknown]).
+        Lets reachability tell "unused" from "used only through another package". A package that
+        another one lists only under an optional extra counts too: it is installed, so most likely
+        for that extra (FastAPI's file uploads need python-multipart, listed under 'all')."""
         pinned = [d for d in deps if d.ecosystem == "PyPI" and d.version]
 
         def one(d):
@@ -179,9 +223,36 @@ class RegistryClient(JsonClient):
             for d, names in pool.map(one, pinned):
                 if names is None:
                     failed.append(d.name)
-                for n in names or []:
-                    required_by.setdefault(n, []).append(d.name)
+                for n, extras in (names or {}).items():
+                    user = d.name if "" in extras else f"{d.name} (optional extra '{extras[0]}')"
+                    required_by.setdefault(n, []).append(user)
         return required_by, failed
+
+    def soften(self, suspicious: list[Suspicion], now: datetime | None = None) -> list[Suspicion]:
+        """Lower digit-suffix name matches (elasticsearch8 next to elasticsearch) to low when the package
+        has been public for over a year: malicious squats are usually removed within days. Reads the
+        metadata check() already cached; a failed lookup leaves the signal as it was."""
+        now = now or datetime.now(UTC)
+        out = []
+        for s in suspicious:
+            target = typosquat_target(s.dependency) if s.kind == "typosquat" else None
+            if target and s.severity == "medium" and digit_variant(s.dependency.name, target):
+                try:
+                    created = self._fetch(s.dependency).get("created")
+                except (FetchError, KeyError, TypeError, ValueError):
+                    created = None
+                if created:
+                    first = datetime.fromisoformat(created.replace("Z", "+00:00"))
+                    if (now - first).days >= ESTABLISHED_DAYS:
+                        s = Suspicion(
+                            s.dependency,
+                            s.kind,
+                            "low",
+                            f"{s.reason}; but it has been public since {first.date()}, "
+                            "which makes a malicious copy unlikely",
+                        )
+            out.append(s)
+        return out
 
     def check(self, deps: list[Dependency], now: datetime | None = None) -> tuple[list[Suspicion], list[str]]:
         """Return (suspicions, errors). Popular packages are skipped: they are not new, and their
