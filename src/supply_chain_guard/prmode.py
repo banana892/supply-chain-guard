@@ -10,7 +10,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from .models import ScanResult
-from .policy import Policy, evaluate, finding_key, secret_key, suspicion_key, unchecked_key
+from .policy import Policy, evaluate, finding_key, secret_key, suspicion_key
 
 
 class BaseRefError(Exception):
@@ -39,7 +39,8 @@ def base_tree(root: Path, ref: str) -> Iterator[Path]:
 
 def only_new(head: ScanResult, base: ScanResult, policy: Policy) -> ScanResult:
     """Head result filtered to what the PR adds: items missing on the base branch, plus items
-    that only break the policy now (e.g. the PR starts calling a vulnerable function)."""
+    that only break the policy now (e.g. the PR starts calling a vulnerable function).
+    Unchecked packages are kept: they describe coverage, and hiding them would overstate it."""
     if not base.complete:
         note = "base branch scan was incomplete, so every issue is treated as new"
         return replace(head, notes=[*head.notes, note])
@@ -48,7 +49,6 @@ def only_new(head: ScanResult, base: ScanResult, policy: Policy) -> ScanResult:
     base_keys = {finding_key(f) for f in base.findings}
     base_keys |= {suspicion_key(s) for s in base.suspicious}
     base_keys |= {secret_key(s) for s in base.secrets}
-    base_keys |= {unchecked_key(d, why) for d, why in base.unchecked}
 
     def new(key: str) -> bool:
         return key not in base_keys or (key in head_v.failing and key not in base_v.failing)
@@ -58,7 +58,6 @@ def only_new(head: ScanResult, base: ScanResult, policy: Policy) -> ScanResult:
         findings=[f for f in head.findings if new(finding_key(f))],
         suspicious=[s for s in head.suspicious if new(suspicion_key(s))],
         secrets=[s for s in head.secrets if new(secret_key(s))],
-        unchecked=[(d, why) for d, why in head.unchecked if new(unchecked_key(d, why))],
     )
     dropped = (
         len(head.findings)

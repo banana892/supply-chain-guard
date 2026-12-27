@@ -153,3 +153,11 @@ def _in_days(n: int) -> str:
     from datetime import date, timedelta
 
     return (date.today() + timedelta(days=n)).isoformat()
+
+
+def test_unchecked_packages_are_never_hidden():
+    # "Not checked" describes scan coverage, not an issue the PR adds: hiding it would overstate coverage.
+    loose = Dependency("ruff", None, "PyPI", True, "pyproject.toml")
+    base = ScanResult([loose], [], [(loose, "version not pinned")], [], [])
+    head = ScanResult([loose], [], [(loose, "version not pinned")], [], [])
+    assert only_new(head, base, Policy()).unchecked == [(loose, "version not pinned")]
