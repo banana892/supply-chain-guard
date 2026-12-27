@@ -22,6 +22,7 @@ def _result_dict(r: ScanResult) -> dict:
                 "id": f.vuln["id"],
                 "aliases": f.vuln.get("aliases", []),
                 "summary": f.vuln.get("summary", ""),
+                "reachability": asdict(f.reachability) if f.reachability else None,
             }
             for f in r.findings
         ],
@@ -34,9 +35,13 @@ def _result_dict(r: ScanResult) -> dict:
 def _print_result(r: ScanResult) -> None:
     for f in r.findings:
         d = f.dependency
+        reach = f.reachability
         print(
             f"VULNERABLE  {d.ecosystem:5} {d.name} {d.version}  {f.vuln['id']}  {f.vuln.get('summary', '')}"
         )
+        if reach:
+            where = f" [{', '.join(reach.evidence[:3])}]" if reach.evidence else ""
+            print(f"            reachability: {reach.status} - {reach.reason}{where}")
     for d, why in r.unchecked:
         print(f"NOT CHECKED {d.ecosystem:5} {d.name}  ({why})")
     for w in r.warnings + r.errors:

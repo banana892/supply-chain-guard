@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -11,9 +11,18 @@ class Dependency:
 
 
 @dataclass
+class Reachability:
+    status: str  # reachable | not_found | unknown
+    reason: str
+    level: str | None = None  # for reachable: "function" (named function used) or "import" (only imported)
+    evidence: list[str] = field(default_factory=list)  # "file:line"
+
+
+@dataclass
 class Finding:
     dependency: Dependency
     vuln: dict  # the OSV record as returned by the API
+    reachability: Reachability | None = None
 
 
 @dataclass
