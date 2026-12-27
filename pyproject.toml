@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "supply-chain-guard"
+version = "0.1.0"
+description = "Checks a project's dependencies for vulnerabilities, suspicious packages and leaked secrets on every pull request."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["packaging>=23"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+scg = "supply_chain_guard.cli:main"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
