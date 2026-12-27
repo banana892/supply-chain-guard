@@ -146,3 +146,30 @@ def test_typosquat_severity_lower_for_version_digit_suffix():
         ("reqeusts", "high"),
         ("elasticsearch9", "medium"),
     ]
+
+
+@pytest.mark.parametrize(
+    ("name", "eco", "expected"),
+    [
+        ("requests-py", "PyPI", ("requests", "-py")),
+        ("python-requests", "PyPI", ("requests", "python-")),
+        ("pyrequests", "PyPI", ("requests", "py")),
+        ("lodash-js", "npm", ("lodash", "-js")),
+        ("node-express", "npm", ("express", "node-")),
+        ("pytest-django", "PyPI", None),  # plugin naming, meaningful suffix: not a filler affix
+        ("requests-oauthlib", "PyPI", None),
+        ("pyjwt", "PyPI", None),  # popular itself
+        ("python-six", "PyPI", None),  # target too short to judge
+    ],
+)
+def test_affix_target(name, eco, expected):
+    from supply_chain_guard.suspicious import affix_target
+
+    assert affix_target(dep(name, eco)) == expected
+
+
+def test_affix_squat_reported_as_medium_typosquat():
+    found = check_names([dep("requests-py")])
+    assert [(s.kind, s.severity, s.reason) for s in found] == [
+        ("typosquat", "medium", "name is the popular package 'requests' with '-py' added")
+    ]

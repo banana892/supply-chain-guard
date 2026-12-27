@@ -53,6 +53,34 @@ def one_edit_apart(a: str, b: str) -> bool:
     return short[i:] == long_[i + 1 :]
 
 
+# Filler words squatters bolt onto a popular name. Meaningful suffixes (pytest-django) are left out
+# on purpose: plugins are named that way.
+AFFIXES = {
+    "PyPI": (("py", "py-", "python-", "python3-", "py3-"), ("py", "-py", "-python", "-python3", "-py3")),
+    "npm": (("node-", "js-"), ("-js", "js", ".js", "-node", "-npm")),
+}
+MIN_AFFIX_TARGET_LEN = 4  # "py" + "jwt" style names are too common to judge
+
+
+@cache
+def _targets(ecosystem: str) -> frozenset[str]:
+    return frozenset(popular(ecosystem)[:TARGETS])
+
+
+def affix_target(dep: Dependency) -> tuple[str, str] | None:
+    """(popular name, affix) if the name is a popular package plus a filler prefix or suffix."""
+    if is_popular(dep):
+        return None
+    prefixes, suffixes = AFFIXES.get(dep.ecosystem, ((), ()))
+    name = dep.name
+    candidates = [(name[len(p) :], p) for p in prefixes if name.startswith(p)]
+    candidates += [(name[: -len(x)], x) for x in suffixes if name.endswith(x)]
+    return next(
+        ((t, a) for t, a in candidates if len(t) >= MIN_AFFIX_TARGET_LEN and t in _targets(dep.ecosystem)),
+        None,
+    )
+
+
 def typosquat_target(dep: Dependency) -> str | None:
     if len(dep.name) < MIN_NAME_LEN or is_popular(dep):
         return None
@@ -69,6 +97,10 @@ def check_names(deps: list[Dependency]) -> list[Suspicion]:
             severity = "medium" if digit_suffix else "high"
             reason = f"name is one typo away from the popular package '{target}'"
             out.append(Suspicion(d, "typosquat", severity, reason))
+        elif hit := affix_target(d):
+            target, affix = hit
+            reason = f"name is the popular package '{target}' with '{affix}' added"
+            out.append(Suspicion(d, "typosquat", "medium", reason))
         if d.install_script:
             out.append(_install_hook(d, "lockfile marks it as running an install script"))
     return out
