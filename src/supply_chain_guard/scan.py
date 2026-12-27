@@ -6,7 +6,7 @@ from .models import ScanResult
 from .osv import OSVClient
 from .reachability import CodeIndex, assess
 from .scoring import score
-from .secret_scan import scan_secrets
+from .secret_scan import scan_history, scan_secrets
 from .suspicious import RegistryClient, check_names
 
 
@@ -16,7 +16,9 @@ def scan(
     registry: RegistryClient | None = None,
     use_registry: bool = True,
     exclude: tuple[str, ...] = (),
+    history: tuple[Path, str] | None = None,
 ) -> ScanResult:
+    """`history` = (git repo folder, revision): also look for secrets in the commits behind it."""
     deps, warnings = collect(path, exclude)
     client = client or OSVClient(JsonCache(None))
     findings, unchecked, errors = client.check(deps)
@@ -48,6 +50,10 @@ def scan(
             "registry checks skipped (--no-registry): package age, unclaimed names, PyPI install hooks"
         )
 
-    return ScanResult(
-        deps, findings, unchecked, warnings, errors, suspicious, scan_secrets(path, exclude), notes
-    )
+    secrets = scan_secrets(path, exclude)
+    if history:
+        current = {s.fingerprint for s in secrets}  # a secret still in the files is reported once
+        past, history_errors = scan_history(history[0], history[1], exclude)
+        secrets += [s for s in past if s.fingerprint not in current]
+        errors += history_errors
+    return ScanResult(deps, findings, unchecked, warnings, errors, suspicious, secrets, notes)

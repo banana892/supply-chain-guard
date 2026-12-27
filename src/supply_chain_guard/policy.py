@@ -261,7 +261,7 @@ def evaluate(r: ScanResult, p: Policy, today: date | None = None) -> Verdict:
         check(
             secret_key(s),
             p.secrets,
-            f"possible secret {s.rule} at {s.file}:{s.line} ({s.masked}); fingerprint {s.fingerprint}",
+            f"possible secret {s.rule} at {s.where} ({s.masked}); fingerprint {s.fingerprint}",
             lambda i, s=s: i.secret == s.fingerprint,
         )
     if p.unpinned:

@@ -276,7 +276,10 @@ def to_sarif(r: ScanResult, root: Path, verdict: Verdict | None = None) -> dict:
                 "ruleIndex": idx,
                 "level": "error",
                 "message": {
-                    "text": f"Possible {s.rule} ({s.masked}). Revoke it and remove it from the code."
+                    "text": f"Possible {s.rule} ({s.masked}) added in commit {s.commit} and since removed. "
+                    "It is still in git history: revoke it."
+                    if s.commit
+                    else f"Possible {s.rule} ({s.masked}). Revoke it and remove it from the code."
                 },
                 "locations": [_location(s.file, s.line)],
                 "partialFingerprints": {"scg/v1": s.fingerprint},
@@ -393,7 +396,7 @@ def to_html(r: ScanResult, root: Path, verdict: Verdict | None = None) -> str:
     for x in r.secrets:
         cls, note = ign(secret_key(x))
         sec.append(
-            f"<tr{cls}><td><code>{_e(x.file)}:{x.line}</code></td><td>{_e(x.rule)}</td>"
+            f"<tr{cls}><td><code>{_e(x.where)}</code></td><td>{_e(x.rule)}</td>"
             f"<td><code>{_e(x.masked)}</code>{note}</td></tr>"
         )
     unchecked = [f"<li><code>{_e(d.name)}</code>: {_e(why)}</li>" for d, why in r.unchecked]
@@ -483,7 +486,7 @@ def to_markdown(r: ScanResult, verdict: Verdict | None = None, limit: int = 20) 
     for x in r.suspicious:
         out.append(f"- Suspicious ({_md(x.severity)}): {_md(x.dependency.name)}: {_md(x.reason)}")
     for s in r.secrets:
-        out.append(f"- Possible secret: {_md(s.rule)} at {_md(s.file)}:{s.line} ({_md(s.masked)})")
+        out.append(f"- Possible secret: {_md(s.rule)} at {_md(s.where)} ({_md(s.masked)})")
     if verdict and verdict.violations:
         out += ["", "<details><summary>Policy violations</summary>", ""]
         out += [f"- {_md(v)}" for v in verdict.violations]

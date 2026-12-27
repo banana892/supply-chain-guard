@@ -20,6 +20,11 @@ inputs:
   registry:
     description: Look up package age and install hooks on PyPI and npm ("true" or "false").
     default: "true"
+  history:
+    description: >-
+      Also look for secrets in git history ("true" or "false"). Check out with `fetch-depth: 0`;
+      a shallow clone makes the scan incomplete.
+    default: "false"
   upload-sarif:
     description: >-
       Upload SARIF to GitHub code scanning ("true" or "false"). The job then needs
@@ -72,6 +77,7 @@ runs:
         POLICY: ${{ inputs.policy }}
         BASE_REF: ${{ inputs.base-ref || github.event.pull_request.base.sha }}
         REGISTRY: ${{ inputs.registry }}
+        HISTORY: ${{ inputs.history }}
         OUT: ${{ runner.temp }}/scg-report
       run: |
         mkdir -p "$OUT"
@@ -80,6 +86,7 @@ runs:
               --html "$OUT/report.html" --markdown "$OUT/summary.md")
         [ -n "$POLICY" ] && args+=(--policy "$POLICY")
         [ "$REGISTRY" = "false" ] && args+=(--no-registry)
+        [ "$HISTORY" = "true" ] && args+=(--history)
         if [ -n "$BASE_REF" ]; then
           # A shallow checkout lacks the base commit; fetch just that one.
           git cat-file -e "$BASE_REF^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$BASE_REF"

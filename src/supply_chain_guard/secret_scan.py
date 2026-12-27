@@ -6,10 +6,11 @@ import hashlib
 import math
 import os
 import re
+import subprocess
 from collections import Counter
 from pathlib import Path
 
-from .discover import walk
+from .discover import SKIP_DIRS, excluded, walk
 from .models import SecretFinding
 
 RULES = [
@@ -97,3 +98,93 @@ def scan_secrets(root: Path, exclude=()) -> list[SecretFinding]:
             rel = os.path.relpath(path, root)
             out += scan_text(data.decode("utf-8", errors="replace"), rel, _bare_allowed(path))
     return out
+
+
+# Config that could change git's diff output or run other programs is pinned for this one command.
+_GIT_SAFE = [
+    "-c",
+    "core.quotePath=false",
+    "-c",
+    "diff.noprefix=false",
+    "-c",
+    "diff.mnemonicPrefix=false",
+    "-c",
+    "log.showSignature=false",
+    "-c",
+    "core.fsmonitor=false",
+]
+
+
+def _skipped(rel: str, exclude) -> bool:
+    parts = rel.split("/")
+    name = parts[-1]
+    return (
+        any(p in SKIP_DIRS for p in parts[:-1])
+        or name in SKIP_FILES
+        or name.endswith((".min.js", ".map"))
+        or excluded(rel, exclude)
+    )
+
+
+def scan_history(root: Path, rev: str = "HEAD", exclude=()) -> tuple[list[SecretFinding], list[str]]:
+    """Secrets in lines added by any commit reachable from `rev`, limited to the scanned folder.
+    Returns (findings, errors); an error means part of the history was not scanned.
+    Each secret is reported once, at the oldest commit that added it. Nothing is checked out."""
+    root = root.resolve()
+    git = ["git", *_GIT_SAFE, "-C", str(root)]
+    try:
+        shallow = subprocess.run(
+            [*git, "rev-parse", "--is-shallow-repository"], capture_output=True, text=True
+        )
+    except FileNotFoundError:
+        return [], ["git history not scanned: git is not installed"]
+    if shallow.returncode != 0:
+        return [], [f"git history not scanned: {root.name} is not a git repository"]
+    errors = []
+    if shallow.stdout.strip() == "true":
+        errors.append("git history only partly scanned: shallow clone (in CI, check out with fetch-depth: 0)")
+
+    cmd = [
+        *git,
+        "log",
+        "-p",
+        "-U0",
+        "--no-color",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--relative",
+        "--format=%x00commit %H",
+        rev,
+        "--",
+        ".",
+    ]
+    found: dict[str, SecretFinding] = {}
+    commit = path = None
+    lineno = 0
+    in_header = False
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
+        for raw in proc.stdout:
+            line = raw.decode("utf-8", errors="replace").rstrip("\n")
+            if line.startswith("\0commit "):
+                commit, path = line[8:16], None
+            elif line.startswith("diff --git "):
+                in_header, path = True, None
+            elif in_header and line.startswith("+++ "):
+                target = line[4:].strip('"')
+                path = target[2:] if target.startswith("b/") else None  # /dev/null: file deleted
+                if path and _skipped(path, exclude):
+                    path = None
+            elif line.startswith("@@"):
+                in_header = False
+                m = re.search(r"\+(\d+)", line)
+                lineno = int(m.group(1)) if m else 0
+            elif path and not in_header and line.startswith("+"):
+                # git log is newest first, so a later hit for the same fingerprint is an older commit
+                for f in scan_text(line[1:], path, _bare_allowed(Path(path))):
+                    f.line, f.commit = lineno, commit
+                    found[f.fingerprint] = f
+                lineno += 1
+        stderr = proc.stderr.read().decode(errors="replace").strip()
+    if proc.returncode != 0:
+        errors.append(f"git history not scanned: {stderr.splitlines()[-1] if stderr else 'git log failed'}")
+    return sorted(found.values(), key=lambda f: (f.file, f.line)), errors

@@ -19,7 +19,7 @@ GitHub Action, and **never installs or runs the packages it scans**.
 | **Reachability (Python)** | Parses your code with `ast`, without importing it. Labels each finding **reachable**, **unknown** or **not_found**. Uses PyPI dependency lists (falling back to wheel metadata for old releases) to spot packages used only through other packages, and a small table of known internal calls (e.g. `requests.get` reaches `extract_zipped_paths`). "not_found" is never treated as safe: it lowers the score but the finding stays in the report. |
 | **Ranking** | Score = severity + reachability + fix available, giving P1–P4. Every score comes with its breakdown, e.g. `CRITICAL +50 \| function used +40 \| fix available +10`. |
 | **Suspicious packages** | Typosquats (one edit away, or a prefix/suffix like `requests-py`) of the top 1000 packages, packages under 30 days old, install scripts, and names missing from the registry (dependency confusion). |
-| **Secrets** | 8 token formats plus a generic rule (`api_key = "..."` with high entropy). Values are **always masked** (`sk_l********`) in every output. |
+| **Secrets** | 8 token formats plus a generic rule (`api_key = "..."` with high entropy). Values are **always masked** (`sk_l********`) in every output. `--history` also checks every line ever committed, and names the commit that added a secret that was later deleted. |
 | **Reports** | Terminal, JSON, CycloneDX 1.6 SBOM, SARIF 2.1.0 (GitHub code scanning), HTML, Markdown. The SBOM and SARIF are checked against the official schemas in the tests. |
 | **PR mode** | `--base-ref main` scans the base commit too, using `git archive` without a checkout, and reports **only the issues the PR adds**. |
 | **Policy** | `scg-policy.toml` decides what fails the build. Every ignore needs a reason and an expiry date at most a year ahead. An expired ignore fails the build. |
@@ -35,6 +35,7 @@ pip install -e .
 scg scan path/to/project                       # terminal report
 scg scan . --html report.html --sarif scg.sarif --sbom sbom.json
 scg scan . --base-ref origin/main              # only what this branch adds
+scg scan . --history                           # also secrets in past commits (full clone needed)
 scg deps .                                     # just list the dependencies found
 ```
 
@@ -66,7 +67,8 @@ jobs:
 
 On a pull request it compares against the base commit automatically ([example: test PR #1](https://github.com/banana892/supply-chain-guard/pull/1), where only the newly added pyyaml advisories were reported). It uploads SARIF to code scanning,
 writes a summary table to the job page and attaches all reports as an artifact. The inputs are `path`,
-`policy`, `base-ref`, `registry`, `upload-sarif` and `python-version`. See [action.yml](action.yml).
+`policy`, `base-ref`, `registry`, `history`, `upload-sarif` and `python-version`. For `history: true`, check out
+with `fetch-depth: 0`; on a shallow clone the scan reports itself incomplete instead of passing. See [action.yml](action.yml).
 
 How the workflows themselves are secured. `tests/test_workflows.py` checks all of these on every run, and
 [zizmor](https://github.com/zizmorcore/zizmor) audits the workflows in CI:
@@ -160,7 +162,9 @@ written first. The full write-up, including what the numbers can't show, is in *
   readers were tested against hand-written lockfiles in each documented format, not files made by the tools.
 - **The typosquat check compares against the top 1000 names.** A squat of a less popular package won't be
   flagged.
-- **The secret scanner uses patterns**, so it misses formats it doesn't know, and it scans files, not git history.
+- **The secret scanner uses patterns**, so it misses formats it doesn't know. With `--history` it reads lines added
+  by commits on the scanned branch only (not other branches or stashes); deleting a file doesn't remove a secret
+  from history, so the fix is always to revoke it.
 - **PR mode compares findings, not code paths.** A finding counts as new if the base commit doesn't have it, or
   if it only breaks the policy now (for example, the PR starts calling a vulnerable function). Packages that were
   not checked are always shown, because they describe how complete the scan is.
@@ -169,7 +173,7 @@ written first. The full write-up, including what the numbers can't show, is in *
 
 ```sh
 pip install -e ".[dev]"   # or exactly what CI uses: pip install --require-hashes -r requirements-dev.txt
-pytest -q --cov           # 213 tests, offline (SCG_LIVE=1 adds a live OSV test); fails below 93% branch coverage
+pytest -q --cov           # 216 tests, offline (SCG_LIVE=1 adds a live OSV test); fails below 93% branch coverage
 ruff check . && ruff format --check .
 pytest -q --cov --cov-report=json && python scripts/coverage_badge.py   # refresh the badge
 pip install -e ".[eval]" && python eval/run_eval.py   # evaluation, needs network

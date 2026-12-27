@@ -40,7 +40,7 @@ def _print_result(r: ScanResult) -> None:
         d = x.dependency
         print(f"SUSPICIOUS  [{x.severity}] {d.ecosystem} {d.name} {d.version or ''}  {x.kind}: {x.reason}")
     for x in r.secrets:
-        print(f"SECRET      {x.file}:{x.line}  {x.rule}  {x.masked}")
+        print(f"SECRET      {x.where}  {x.rule}  {x.masked}")
     for n in r.notes:
         print(f"note: {n}")
     for w in r.warnings + r.errors:
@@ -83,6 +83,9 @@ def main(argv: list[str] | None = None) -> int:
     scan_cmd.add_argument(
         "--base-ref", metavar="REF", help="PR mode: report only issues not present at this git ref"
     )
+    scan_cmd.add_argument(
+        "--history", action="store_true", help="also look for secrets in git history (needs a full clone)"
+    )
     args = parser.parse_args(argv)
 
     if not args.path.is_dir():
@@ -110,21 +113,22 @@ def main(argv: list[str] | None = None) -> int:
 
     cache = JsonCache(args.cache_dir, enabled=not args.no_cache)
 
-    def run(path: Path):
+    def run(path: Path, rev: str):
         return scan(
             path,
             OSVClient(cache),
             RegistryClient(cache),
             use_registry=not args.no_registry,
             exclude=policy.exclude,
+            history=(args.path, rev) if args.history else None,  # base history comes from the same repo
         )
 
-    result = run(args.path)
+    result = run(args.path, "HEAD")
     unused = evaluate(result, policy).unused  # judged on the full scan, not the PR-filtered one
     if args.base_ref:
         try:
             with base_tree(args.path, args.base_ref) as base_path:
-                base = run(base_path)
+                base = run(base_path, args.base_ref)
         except BaseRefError as e:
             print(f"cannot read base ref {args.base_ref!r}: {e}", file=sys.stderr)
             return EXIT_USAGE

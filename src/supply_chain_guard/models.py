@@ -52,6 +52,11 @@ class SecretFinding:
     line: int
     masked: str  # never the raw value
     fingerprint: str  # stable id for ignores and PR diffs; derived from location, not the secret
+    commit: str = ""  # set when found only in git history: the commit that added it
+
+    @property
+    def where(self) -> str:
+        return f"{self.file}:{self.line}" + (f" (commit {self.commit}, since removed)" if self.commit else "")
 
 
 @dataclass
