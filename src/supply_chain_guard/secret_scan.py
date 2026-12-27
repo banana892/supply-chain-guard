@@ -30,7 +30,7 @@ GENERIC_BARE = re.compile(rf"(?i)^\s*(?:export\s+)?{_NAME}\s*[:=]\s*({_VALUE})\s
 BARE_OK = (".env", ".ini", ".cfg", ".conf", ".properties", ".yml", ".yaml")
 PLACEHOLDERS = ("example", "sample", "dummy", "changeme", "placeholder", "your", "xxxx", "****", "redacted")
 MIN_ENTROPY = 3.2  # bits per character; random keys sit around 4-6, words and identifiers lower
-SKIP_FILES = {"package-lock.json", "poetry.lock", "yarn.lock", "pnpm-lock.yaml", "Pipfile.lock"}
+SKIP_FILES = {"package-lock.json", "poetry.lock", "uv.lock", "yarn.lock", "pnpm-lock.yaml", "Pipfile.lock"}
 MAX_BYTES = 1_000_000
 
 

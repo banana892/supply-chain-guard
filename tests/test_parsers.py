@@ -198,3 +198,71 @@ def test_cli_json_output(tmp_path, capsys):
             "install_script": False,
         }
     ]
+
+
+def test_uv_lock_marks_project_dependencies_direct_and_skips_the_project(tmp_path):
+    # Shaped like a real `uv lock` output: the project is a virtual entry, a workspace member is editable.
+    write(
+        tmp_path,
+        "uv.lock",
+        """\
+        version = 1
+
+        [manifest]
+        members = ["demo", "demo-lib"]
+
+        [[package]]
+        name = "requests"
+        version = "2.19.1"
+        source = { registry = "https://pypi.org/simple" }
+        dependencies = [{ name = "urllib3" }]
+
+        [[package]]
+        name = "urllib3"
+        version = "1.23"
+        source = { registry = "https://pypi.org/simple" }
+
+        [[package]]
+        name = "PyYAML"
+        version = "6.0.1"
+        source = { registry = "https://pypi.org/simple" }
+
+        [[package]]
+        name = "jinja2"
+        version = "2.10"
+        source = { registry = "https://pypi.org/simple" }
+
+        [[package]]
+        name = "mylib"
+        version = "0.1.0"
+        source = { git = "https://example.invalid/mylib.git#abc123" }
+
+        [[package]]
+        name = "demo"
+        version = "0.1.0"
+        source = { virtual = "." }
+        dependencies = [{ name = "requests" }, { name = "demo-lib" }]
+
+        [package.optional-dependencies]
+        yaml = [{ name = "pyyaml" }]
+
+        [package.dev-dependencies]
+        dev = [{ name = "jinja2" }]
+
+        [[package]]
+        name = "demo-lib"
+        version = "0.2.0"
+        source = { editable = "packages/lib" }
+        dependencies = [{ name = "mylib" }]
+        """,
+    )
+    deps, warnings = collect(tmp_path)
+    got = {(d.name, d.version): d.direct for d in deps}
+    assert got == {
+        ("requests", "2.19.1"): True,
+        ("pyyaml", "6.0.1"): True,  # optional extra
+        ("jinja2", "2.10"): True,  # dev group
+        ("mylib", None): True,  # a workspace member's dependency; git version is not a PyPI release
+        ("urllib3", "1.23"): False,
+    }
+    assert not warnings

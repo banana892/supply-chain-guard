@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .models import Dependency
 from .parsers.npm import parse_package_lock
-from .parsers.python import parse_poetry_lock, parse_pyproject, parse_requirements
+from .parsers.python import parse_poetry_lock, parse_pyproject, parse_requirements, parse_uv_lock
 
 SKIP_DIRS = {"node_modules", ".git", ".venv", "venv", "__pycache__", ".tox", "dist", "build"}
 SKIP_DIRS |= {".pytest_cache", ".mypy_cache", ".ruff_cache", ".scg-cache"}  # tool caches, not project files
@@ -19,6 +19,8 @@ def _parser_for(path: Path):
         return parse_pyproject
     if name == "poetry.lock":
         return parse_poetry_lock
+    if name == "uv.lock":
+        return parse_uv_lock
     if name == "package-lock.json":
         return parse_package_lock
     if name.endswith(".txt") and (name.startswith("requirements") or path.parent.name == "requirements"):

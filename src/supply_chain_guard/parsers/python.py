@@ -1,4 +1,5 @@
-"""Readers for requirements.txt, pyproject.toml and poetry.lock. Text parsing only: nothing is installed."""
+"""Readers for requirements.txt, pyproject.toml, poetry.lock and uv.lock.
+Text parsing only: nothing is installed."""
 
 import os
 import re
@@ -119,4 +120,35 @@ def parse_poetry_lock(path: Path, root: Path, warnings: list[str]) -> list[Depen
         local = pkg.get("source", {}).get("type") in _NON_REGISTRY
         version = None if local else pkg["version"]
         deps.append(Dependency(canonicalize_name(pkg["name"]), version, "PyPI", False, source))
+    return deps
+
+
+def parse_uv_lock(path: Path, root: Path, warnings: list[str]) -> list[Dependency]:
+    """uv.lock lists every resolved package. The project itself (and workspace members) appear as
+    editable/virtual entries; what they depend on is direct, everything else is indirect."""
+    data = tomllib.loads(path.read_text(encoding="utf-8"))
+    source = _rel(path, root)
+    members = {canonicalize_name(m) for m in data.get("manifest", {}).get("members", [])}
+
+    def is_root(pkg) -> bool:
+        src = pkg.get("source", {})
+        local = src.get("editable") or src.get("virtual")
+        return bool(local) and (local == "." or canonicalize_name(pkg["name"]) in members)
+
+    roots = [p for p in data.get("package", []) if is_root(p)]
+    direct = set()
+    for pkg in roots:
+        groups = [pkg.get("dependencies", [])]
+        groups += pkg.get("optional-dependencies", {}).values()
+        groups += pkg.get("dev-dependencies", {}).values()
+        direct |= {canonicalize_name(d["name"]) for group in groups for d in group}
+
+    deps = []
+    for pkg in data.get("package", []):
+        if is_root(pkg):
+            continue  # the project being scanned, not a dependency
+        name = canonicalize_name(pkg["name"])
+        # Only registry versions are PyPI releases; git/path/url versions must not be matched to advisories.
+        version = pkg.get("version") if "registry" in pkg.get("source", {}) else None
+        deps.append(Dependency(name, version, "PyPI", name in direct, source))
     return deps
