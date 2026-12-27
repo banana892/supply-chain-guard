@@ -8,11 +8,14 @@ import ast
 import builtins
 import os
 import re
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from packaging.utils import canonicalize_name
+
 from .discover import SKIP_DIRS
-from .models import Finding, Reachability
+from .models import Dependency, Finding, Reachability
 
 REACHABLE, NOT_FOUND, UNKNOWN = "reachable", "not_found", "unknown"
 
@@ -48,36 +51,80 @@ IMPORT_NAMES = {
 }
 
 _TEST_DIRS = {"test", "tests", "testing"}
+_VENV_DIRS = (".venv", "venv", "env")
 _URL = re.compile(r"\S+://\S+")
 _DOTTED = re.compile(r"\b[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+")
 _CALL = re.compile(r"\b([A-Za-z_]\w*)\(\)")
+_BACKTICK = re.compile(r"`([A-Za-z_]\w*)`")
+_SNAKE = re.compile(r"\b([a-z][a-z0-9]*(?:_[a-z0-9]+)+)\b")
 _BUILTINS = set(dir(builtins))
 
 
-def import_names(dist: str) -> list[str]:
+def guess_import_names(dist: str) -> list[str]:
     if dist in IMPORT_NAMES:
         return IMPORT_NAMES[dist]
     return sorted({dist.replace("-", "_"), dist.replace("-", ".")})  # zope-interface -> zope.interface
+
+
+def _top_level(dist_info: Path) -> list[str]:
+    """Import names a package installs, from its metadata files (read as text, never imported)."""
+    try:
+        top = dist_info / "top_level.txt"
+        if top.is_file():
+            return sorted({ln.strip() for ln in top.read_text().splitlines() if ln.strip()})
+        names = set()
+        for line in (dist_info / "RECORD").read_text().splitlines():
+            first = line.split(",")[0].split("/")[0]
+            if ".dist-info" in first or ".data" in first:
+                continue
+            first = first.split(".")[0]  # yaml.py, _yaml.cpython-311-x86_64-linux-gnu.so
+            if first.isidentifier() and first != "__pycache__":
+                names.add(first)
+        return sorted(names)
+    except OSError:
+        return []
+
+
+def installed_import_names(root: Path) -> dict[str, list[str]]:
+    """Map distribution -> import names for packages in the project's own virtualenv, if it has one."""
+    out: dict[str, list[str]] = {}
+    for venv in _VENV_DIRS:
+        infos = sorted((root / venv).glob("lib/python*/site-packages/*.dist-info"))
+        infos += sorted((root / venv).glob("Lib/site-packages/*.dist-info"))  # Windows layout
+        for info in infos:
+            names = _top_level(info)
+            if names:
+                out.setdefault(canonicalize_name(info.name.split("-")[0]), names)
+    return out
 
 
 def _matches(module: str, names: list[str]) -> bool:
     return any(module == n or module.startswith(n + ".") for n in names)
 
 
-def advisory_symbols(vuln: dict, names: list[str]) -> list[str]:
-    """Function/class names an advisory mentions. OSV has no structured field for this on PyPI,
-    so they come from the text: names qualified by the package (requests.utils.foo) or written as foo().
+def advisory_symbols(vuln: dict, names: list[str]) -> tuple[list[str], list[str]]:
+    """Function/class names an advisory mentions, as (strong, weak). OSV has no structured field
+    for this on PyPI, so they come from the text.
+
+    strong: qualified by the package (requests.utils.foo) or written as foo(). Clear enough that
+    "imported, but none of these used" is reported as not_found.
+    weak: `backticked` names and snake_case words in prose ("the full_load method"). Noisy, so they
+    only ever raise the risk (a use makes it reachable) and never lower it.
     """
     text = _URL.sub("", f"{vuln.get('summary') or ''}\n{vuln.get('details') or ''}")
-    found = set()
+    strong = set()
     for dotted in _DOTTED.findall(text):
         for n in names:
             if dotted.startswith(n + "."):
                 parts = [p for p in dotted[len(n) + 1 :].split(".") if not p.startswith("__")]
                 if parts:
-                    found.add(parts[-1])
-    found |= {c for c in _CALL.findall(text) if c not in _BUILTINS and not c.startswith("__")}
-    return sorted(found - {n.split(".")[-1] for n in names})
+                    strong.add(parts[-1])
+    strong |= set(_CALL.findall(text))
+    weak = set(_BACKTICK.findall(text)) | set(_SNAKE.findall(text))
+    drop = _BUILTINS | {n.split(".")[-1] for n in names}
+    strong = {s for s in strong if s not in drop and not s.startswith("__")}
+    weak = {w for w in weak if w not in drop and not w.startswith("__")} - strong
+    return sorted(strong), sorted(weak)
 
 
 @dataclass
@@ -128,6 +175,7 @@ class CodeIndex:
         self.files: list[_File] = []
         self.unparsed: list[str] = []
         root = root.resolve()
+        self._installed = installed_import_names(root)
         for dirpath, dirnames, filenames in os.walk(root):
             dirnames[:] = [
                 d for d in dirnames if d not in SKIP_DIRS and d not in _TEST_DIRS and not d.startswith(".")
@@ -148,6 +196,31 @@ class CodeIndex:
     def dynamic(self) -> bool:
         return any(f.dynamic for f in self.files)
 
+    def import_names(self, dist: str) -> tuple[list[str], str]:
+        """(import names, where they came from): installed metadata beats the table beats a guess."""
+        if dist in self._installed:
+            return self._installed[dist], "installed metadata"
+        return guess_import_names(dist), "table" if dist in IMPORT_NAMES else "guess"
+
+    def unclaimed_imports(self, deps: list[Dependency]) -> list[str]:
+        """Third-party top-level modules the code imports that no declared package accounts for."""
+        local = set()
+        for f in self.files:
+            parts = Path(f.path).with_suffix("").parts
+            local.add(parts[0])
+            if parts[0] in ("src", "lib") and len(parts) > 1:
+                local.add(parts[1])
+        claimed = [n for d in deps if d.ecosystem == "PyPI" for n in self.import_names(d.name)[0]]
+        out = set()
+        for f in self.files:
+            for mod in f.imports:
+                top = mod.split(".")[0]
+                if top in sys.stdlib_module_names or top in local or top == "__future__":
+                    continue
+                if not _matches(mod, claimed):
+                    out.add(top)
+        return sorted(out)
+
     def importers(self, names: list[str]) -> list[tuple[_File, int]]:
         out = []
         for f in self.files:
@@ -157,14 +230,14 @@ class CodeIndex:
         return out
 
 
-def assess(finding: Finding, index: CodeIndex) -> Reachability:
+def assess(finding: Finding, index: CodeIndex, all_deps: list[Dependency] = ()) -> Reachability:
     dep = finding.dependency
     if dep.ecosystem != "PyPI":
         return Reachability(UNKNOWN, "reachability is only analyzed for Python packages")
     if not index.files:
         return Reachability(UNKNOWN, "no Python source files found to analyze")
 
-    names = import_names(dep.name)
+    names, names_from = index.import_names(dep.name)
     importers = index.importers(names)
     if not importers:
         if not dep.direct:
@@ -177,26 +250,29 @@ def assess(finding: Finding, index: CodeIndex) -> Reachability:
             return Reachability(
                 UNKNOWN, f"no import found, but {len(index.unparsed)} file(s) could not be parsed"
             )
+        unclaimed = index.unclaimed_imports(all_deps) if names_from == "guess" else []
+        if unclaimed:
+            return Reachability(
+                UNKNOWN,
+                f"no import of {', '.join(names)} (guessed import name) found, but your code imports "
+                f"{', '.join(unclaimed[:5])}, not matched to any declared package; one may be this package",
+            )
         return Reachability(
             NOT_FOUND, f"no import of {', '.join(names)} found in your code (not proof that it is unused)"
         )
 
     imported_at = [f"{f.path}:{line}" for f, line in importers]
-    symbols = advisory_symbols(finding.vuln, names)
-    if not symbols:
+    strong, weak = advisory_symbols(finding.vuln, names)
+    hits = [(n, f"{f.path}:{line}") for f, _ in importers for n, line in f.refs if n in strong or n in weak]
+    if hits:
+        used, where = sorted({n for n, _ in hits}), sorted({w for _, w in hits})
+        return Reachability(REACHABLE, f"uses {', '.join(used)}, named in the advisory", "function", where)
+    if strong:
         return Reachability(
-            REACHABLE, "imported; the advisory names no specific function", "import", imported_at
+            NOT_FOUND,
+            f"imported, but no direct use of {', '.join(strong)} (named in the advisory) was found; "
+            "the library may still call it internally",
+            None,
+            imported_at,
         )
-
-    uses = [f"{f.path}:{line}" for f, _ in importers for n, line in f.refs if n in symbols]
-    if uses:
-        return Reachability(
-            REACHABLE, f"uses {', '.join(symbols)} named in the advisory", "function", sorted(set(uses))
-        )
-    return Reachability(
-        NOT_FOUND,
-        f"imported, but no direct use of {', '.join(symbols)} (named in the advisory) was found; "
-        "the library may still call it internally",
-        None,
-        imported_at,
-    )
+    return Reachability(REACHABLE, "imported; the advisory names no specific function", "import", imported_at)

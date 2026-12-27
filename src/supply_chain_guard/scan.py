@@ -14,5 +14,5 @@ def scan(path: Path, client: OSVClient | None = None) -> ScanResult:
     if findings:
         index = CodeIndex(path)
         for f in findings:
-            f.reachability = assess(f, index)
+            f.reachability = assess(f, index, deps)
     return ScanResult(deps, findings, unchecked, warnings, errors)

@@ -10,7 +10,8 @@ from supply_chain_guard.reachability import (
     CodeIndex,
     advisory_symbols,
     assess,
-    import_names,
+    guess_import_names,
+    installed_import_names,
 )
 
 YAML = Dependency("pyyaml", "5.3", "PyPI", True, "requirements.txt")
@@ -121,15 +122,15 @@ def test_npm_is_unknown(tmp_path):
         ("Before 5.4 PyYAML is unsafe", ["yaml"], []),
     ],
 )
-def test_advisory_symbols(text, names, expected):
-    assert advisory_symbols({"details": text}, names) == expected
+def test_advisory_symbols_strong(text, names, expected):
+    assert advisory_symbols({"details": text}, names)[0] == expected
 
 
-def test_import_names():
-    assert import_names("pyyaml") == ["yaml"]
-    assert import_names("pillow") == ["PIL"]
-    assert import_names("requests") == ["requests"]
-    assert "zope.interface" in import_names("zope-interface")
+def test_guess_import_names():
+    assert guess_import_names("pyyaml") == ["yaml"]
+    assert guess_import_names("pillow") == ["PIL"]
+    assert guess_import_names("requests") == ["requests"]
+    assert "zope.interface" in guess_import_names("zope-interface")
 
 
 def test_no_reason_ever_claims_safe(tmp_path):
@@ -141,3 +142,75 @@ def test_no_reason_ever_claims_safe(tmp_path):
     for i, files in enumerate(cases):
         r = check(tmp_path / str(i), files)
         assert "safe" not in r.reason.lower()
+
+
+def test_weak_symbols_from_prose_and_backticks():
+    strong, weak = advisory_symbols(
+        {"details": "untrusted YAML via the full_load method or `FullLoader`; see `xmlattr`"}, ["yaml"]
+    )
+    assert strong == []
+    assert weak == ["FullLoader", "full_load", "xmlattr"]
+
+
+PROSE_VULN = {"id": "GHSA-fake-3", "details": "Code execution through the full_load method."}
+
+
+def test_weak_symbol_used_raises_to_function_level(tmp_path):
+    r = check(tmp_path, {"main.py": "import yaml\nyaml.full_load('x')\n"}, vuln=PROSE_VULN)
+    assert (r.status, r.level, r.evidence) == (REACHABLE, "function", ["main.py:2"])
+
+
+def test_weak_symbol_unused_never_lowers_to_not_found(tmp_path):
+    r = check(tmp_path, {"main.py": "import yaml\nyaml.safe_load('x')\n"}, vuln=PROSE_VULN)
+    assert (r.status, r.level) == (REACHABLE, "import")
+
+
+def _fake_venv_package(root, dist_info, files: dict):
+    info = root / ".venv/lib/python3.12/site-packages" / dist_info
+    info.mkdir(parents=True)
+    for name, text in files.items():
+        (info / name).write_text(text)
+
+
+def test_installed_metadata_top_level_and_record(tmp_path):
+    _fake_venv_package(tmp_path, "Weird_Dist-1.0.dist-info", {"top_level.txt": "oddname\n"})
+    _fake_venv_package(
+        tmp_path,
+        "other_pkg-2.0.dist-info",
+        {
+            "RECORD": (
+                "realmod/__init__.py,sha256=x,10\n"
+                "_realmod_c.cpython-312-x86_64-linux-gnu.so,sha256=y,20\n"
+                "other_pkg-2.0.dist-info/METADATA,,\n"
+                "../../bin/tool,,\n"
+            )
+        },
+    )
+    assert installed_import_names(tmp_path) == {
+        "weird-dist": ["oddname"],
+        "other-pkg": ["_realmod_c", "realmod"],
+    }
+
+
+def test_installed_metadata_beats_guess(tmp_path):
+    _fake_venv_package(tmp_path, "weird_dist-1.0.dist-info", {"top_level.txt": "oddname\n"})
+    dep = Dependency("weird-dist", "1.0", "PyPI", True, "requirements.txt")
+    r = check(tmp_path, {"main.py": "import oddname\n"}, dep=dep, vuln=NO_FUNC_VULN)
+    assert r.status == REACHABLE
+
+
+def test_guessed_name_with_unmatched_imports_is_unknown(tmp_path):
+    # A package whose import name we can't know: the code imports "oddname", nothing claims it.
+    dep = Dependency("weird-dist", "1.0", "PyPI", True, "requirements.txt")
+    files = {"main.py": "import os\nimport oddname\nfrom app import helpers\n", "app/helpers.py": ""}
+    r = assess(Finding(dep, NO_FUNC_VULN), project(tmp_path, files), [dep])
+    assert r.status == UNKNOWN and "oddname" in r.reason
+    assert "app" not in r.reason and "os" not in r.reason.split("imports")[1]
+
+
+def test_guessed_name_with_all_imports_explained_is_not_found(tmp_path):
+    dep = Dependency("weird-dist", "1.0", "PyPI", True, "requirements.txt")
+    other = Dependency("pyyaml", "5.3", "PyPI", True, "requirements.txt")
+    files = {"main.py": "import os\nimport yaml\n"}
+    r = assess(Finding(dep, NO_FUNC_VULN), project(tmp_path, files), [dep, other])
+    assert r.status == NOT_FOUND
