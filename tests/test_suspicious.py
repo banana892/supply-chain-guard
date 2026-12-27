@@ -173,3 +173,42 @@ def test_affix_squat_reported_as_medium_typosquat():
     assert [(s.kind, s.severity, s.reason) for s in found] == [
         ("typosquat", "medium", "name is the popular package 'requests' with '-py' added")
     ]
+
+
+def test_requirements_build_reverse_dependency_map(tmp_path):
+    flask = Dependency("Flask", "0.12.2", "PyPI", True, "requirements.txt")
+    lone = Dependency("lonely", "1.0", "PyPI", True, "requirements.txt")
+    loose = Dependency("ruff", None, "PyPI", True, "pyproject.toml")
+    meta = {
+        "info": {
+            "requires_dist": [
+                "Werkzeug>=0.7",
+                "Jinja2 (>=2.4)",
+                "itsdangerous>=0.21",
+                'pytest; extra == "dev"',
+                'importlib-metadata; python_version < "3.8"',
+                "not a valid requirement !!",
+            ]
+        }
+    }
+    old = Dependency("ancient", "0.1", "PyPI", True, "requirements.txt")
+    reg, fake = registry(
+        tmp_path,
+        {
+            "/Flask/0.12.2/json": meta,
+            "/lonely/1.0/json": OSError("down"),
+            "/ancient/0.1/json": {"info": {"requires_dist": None}},  # no metadata is not "no dependencies"
+        },
+    )
+    required_by, failed = reg.requirements([flask, lone, loose, old])
+    assert required_by == {
+        "werkzeug": ["Flask"],
+        "jinja2": ["Flask"],
+        "itsdangerous": ["Flask"],
+        "importlib-metadata": ["Flask"],
+    }
+    assert failed == ["lonely", "ancient"]
+    assert not any("ruff" in u for u in fake.calls)  # unpinned: no version to look up
+    calls = len(fake.calls)
+    assert reg.requirements([flask, old])[1] == ["ancient"]
+    assert len(fake.calls) == calls  # both answers cached

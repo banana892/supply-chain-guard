@@ -1,0 +1,43 @@
+unseen = true  # added after the fixes in 0.2.0: the fair test of them
+description = "Added after the reachability/secret fixes, to test them on unseen code: FastAPI upload service, Pillow opened from uploaded bytes."
+
+packages = [
+  ["PyPI", "fastapi", "0.65.1"], ["PyPI", "starlette", "0.14.2"], ["PyPI", "pydantic", "1.8.1"],
+  ["PyPI", "uvicorn", "0.13.4"], ["PyPI", "h11", "0.12.0"], ["PyPI", "click", "7.1.2"],
+  ["PyPI", "python-multipart", "0.0.5"], ["PyPI", "pillow", "10.0.0"],
+]
+
+# Written before running the fixed tool.
+[reachability]
+fastapi = "used"
+starlette = "used"         # FastAPI is built on it
+pydantic = "used"          # FastAPI validates with it
+uvicorn = "used"           # the server; not imported, and no package requires it (expected miss)
+h11 = "used"               # uvicorn's HTTP parser
+click = "used"             # uvicorn's command line
+python-multipart = "used"  # parses the upload; FastAPI lists it only as an optional extra (expected miss)
+pillow = "used"
+
+# Pillow advisories naming a function the code does not call directly. Hand-judged from each summary for
+# this code: Image.open on an uploaded file of any format, thumbnail(), save as PNG. Labelled before
+# looking at the tool's answer for them; one annotator; "unclear" rows are left out of the score.
+[functions]
+GHSA-w889-685w-c8fh = "reachable"      # EPS upload opened and loaded through Ghostscript
+GHSA-9v9v-9qvf-h2hj = "reachable"      # WMF/EMF decoder via Image.open (Windows builds)
+GHSA-vjc4-5qp5-m44j = "reachable"      # JPEG2000 decoder via Image.open
+GHSA-24rc-8hj2-v98c = "reachable"      # BMP RLE decoder via Image.open
+GHSA-4558-3h8r-v8xp = "reachable"      # palette raw modes used by decoders
+GHSA-xgh8-jp6q-p5x8 = "reachable"      # XBM ReDoS during Image.open
+GHSA-g842-9rc4-69pw = "unclear"        # Spider seek
+GHSA-4rm8-3hmm-39fg = "unclear"        # vague
+GHSA-27h8-gf7j-v5hc = "not_reachable"  # rank filters
+GHSA-58r4-6rv3-gfh8 = "not_reachable"  # ImageMorph
+GHSA-5x94-69rx-g8h2 = "not_reachable"  # FontFile.compile
+GHSA-6r8x-57c9-28j4 = "not_reachable"  # paste/crop with attacker coordinates
+GHSA-9hw9-ch79-4vh6 = "not_reachable"  # ImageCms
+GHSA-jjj6-mw9f-p565 = "not_reachable"  # PdfParser
+GHSA-254f-3936-288h = "not_reachable"  # PdfParser
+GHSA-phj9-mv4w-65pm = "not_reachable"  # GdImageFile is not registered with Image.open
+GHSA-fc9g-5qg7-mf45 = "not_reachable"  # GIF save; the code saves PNG
+GHSA-rfgq-q3w2-pmv2 = "not_reachable"  # quantize(), not used
+GHSA-vx6w-vv9f-6gvg = "not_reachable"  # needs EPS load(scale=...)

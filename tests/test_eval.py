@@ -52,3 +52,45 @@ def test_package_verdicts():
         "fn": 1,
         "tn": 0,
     }
+
+
+def test_group_metrics_function_cells():
+    def row(label, reason, truth):
+        return {
+            "package": "pillow",
+            "id": f"G-{truth}-{label}",
+            "truth": "used",
+            "label": label,
+            "reason": reason,
+            "function_truth": truth,
+        }
+
+    rows = [
+        row("not_found", "imported, but no direct use of x", "reachable"),
+        row("not_found", "imported, but no direct use of y", "not_reachable"),
+        row("unknown", "no direct use of z, but your code calls a function that dispatches", "reachable"),
+        row("unknown", "no direct use of w, but your code calls a function that dispatches", "not_reachable"),
+        row("unknown", "no direct use of v, but ...", "unclear"),
+        row(
+            "reachable", "imported; the advisory names no specific function", "unlabelled"
+        ),  # not function-level
+    ]
+    g = ev.group_metrics(
+        [
+            {
+                "name": "p",
+                "reachability": rows,
+                "suspicious": dict.fromkeys(("tp", "fp", "fn", "tn"), 0),
+                "secrets": dict.fromkeys(("tp", "fp", "fn"), 0),
+            }
+        ]
+    )
+    f = g["reachability"]["functions"]
+    assert (f["dismissed_wrong"], f["dismissed_correct"], f["kept_reachable"], f["kept_noise"]) == (
+        1,
+        1,
+        1,
+        1,
+    )
+    assert (f["unclear"], f["total"]) == (1, 5)
+    assert g["reachability"]["packages"][0]["verdict"] == "imported"

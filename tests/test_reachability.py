@@ -214,3 +214,28 @@ def test_guessed_name_with_all_imports_explained_is_not_found(tmp_path):
     files = {"main.py": "import os\nimport yaml\n"}
     r = assess(Finding(dep, NO_FUNC_VULN), project(tmp_path, files), [dep, other])
     assert r.status == NOT_FOUND
+
+
+def test_direct_dependency_required_by_another_package_is_unknown(tmp_path):
+    # A pinned requirements.txt lists everything as direct; Flask still uses Werkzeug on every request.
+    werkzeug = Dependency("werkzeug", "0.14.1", "PyPI", True, "requirements.txt")
+    flask = Dependency("flask", "0.12.2", "PyPI", True, "requirements.txt")
+    deps = [werkzeug, flask]
+    index = project(tmp_path, {"app.py": "import flask\n"})
+    r = assess(Finding(werkzeug, NO_FUNC_VULN), index, deps, {"werkzeug": ["flask"]})
+    assert r.status == UNKNOWN and "flask requires it" in r.reason
+    # without that knowledge it stays not_found
+    assert assess(Finding(werkzeug, NO_FUNC_VULN), index, deps, {}).status == NOT_FOUND
+
+
+def test_dispatching_call_turns_function_level_not_found_into_unknown(tmp_path):
+    pillow = Dependency("pillow", "8.0.0", "PyPI", True, "requirements.txt")  # parsers canonicalize names
+    decoder_bug = {"id": "GHSA-fake-3", "details": "Overflow in `TiffDecode()` on crafted files."}
+    opens = {"app.py": "from PIL import Image as Img\n\ndef thumb(p):\n    return Img.open(p)\n"}
+    r = assess(Finding(pillow, decoder_bug), project(tmp_path / "a", opens), [pillow])
+    assert r.status == UNKNOWN and "Image.open" in r.reason and r.evidence == ["app.py:4"]
+    # importing PIL without calling Image.open keeps the normal function-level answer
+    only_new = {"app.py": "from PIL import Image\n\nIMG = Image.new('RGB', (1, 1))\n"}
+    assert (
+        assess(Finding(pillow, decoder_bug), project(tmp_path / "b", only_new), [pillow]).status == NOT_FOUND
+    )

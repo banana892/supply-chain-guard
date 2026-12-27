@@ -1,0 +1,3001 @@
+{
+  "generated_at": "2026-12-27 12:10 UTC",
+  "versions": {
+    "scg": "0.1.0",
+    "pip_audit": "2.10.1",
+    "python": "3.15.3"
+  },
+  "projects": [
+    {
+      "name": "flask-app",
+      "description": "Flask app: direct imports, an unsafe yaml.full_load call, and direct dependencies only used through Flask.",
+      "packages": 7,
+      "advisories": 115,
+      "scg_seconds": 19.09,
+      "scg_status": "complete",
+      "scg": {
+        "tp": 115,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "misses": [],
+        "extras": [],
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "pip_audit_native": {
+        "tp": 115,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 95,
+        "misses": [],
+        "extras": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "seconds": 6.12
+      },
+      "pip_audit_flat": {
+        "tp": 115,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 95,
+        "misses": [],
+        "extras": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "seconds": 7.14
+      },
+      "scg_python": {
+        "tp": 115,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "misses": [],
+        "extras": [],
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "reachability": [
+        {
+          "package": "pyyaml",
+          "id": "GHSA-6757-jp84-gxfx",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "uses full_load, named in the advisory",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pyyaml",
+          "id": "GHSA-8q59-q68h-6hv4",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "uses full_load, named in the advisory",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "flask",
+          "id": "GHSA-562c-5r94-xh97",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "flask",
+          "id": "GHSA-5wv5-4vpf-pj6m",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "flask",
+          "id": "GHSA-m2qf-hxjv-5gpq",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "requests",
+          "id": "GHSA-x84v-xcm2-53pg",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-332p-7hrc-92wf",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-3f63-hfp8-52jq",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-57h3-9rgr-c24m",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-5x8w-8jj5-q52h",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-7534-mm45-c74v",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-8g5g-8vmr-9782",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-8vj2-vxx3-667w",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-w889-685w-c8fh",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "requests",
+          "id": "GHSA-9hjg-9r4m-mvj7",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "requests",
+          "id": "GHSA-j8r2-6x86-q33q",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "jinja2",
+          "id": "GHSA-462w-v97r-4m45",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of jinja2 found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-22hg-r758-rrw9",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-27h8-gf7j-v5hc",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-3j72-p6qg-6xp7",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-3wvg-mj6g-m9cv",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-44wm-f244-xhp3",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-45hq-cxwh-f6vc",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-58r4-6rv3-gfh8",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-5x94-69rx-g8h2",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-62p4-gmf7-7g93",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-6r8x-57c9-28j4",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-77gc-v2xv-rvvh",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-7mwm-ghpf-9vrm",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-7r7m-5h27-29hp",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-8ghj-p4vj-mr35",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-8v84-f9pq-wr9x",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-8xjq-8fcg-g5hw",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-95q3-8gr9-gm8w",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-98vv-pw6r-q6q4",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-9hw9-ch79-4vh6",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-9j59-75qj-795w",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-9v9v-9qvf-h2hj",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-f2g6-542v-9j58",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-f4w8-cv6p-x6r5",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-f5g8-5qq7-938w",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-g6rj-rv7j-xwp4",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-g842-9rc4-69pw",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-gg2r-wvfm-q9rx",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-j7hp-h8jx-5ppr",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-jg86-v3jv-hrpm",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-jjj6-mw9f-p565",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-m2vv-5vj5-2hm7",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-mrfp-p49p-3hf2",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-mvg9-xffr-p774",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-p43w-g3c5-g5mq",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-p4wg-p73j-c528",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-pchr-8j38-3x4p",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-phj9-mv4w-65pm",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-q45j-58j2-45rg",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-q5hq-fp76-qmrc",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-rwv7-3v45-hg29",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-vqcj-wrf2-7v73",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-xcvg-w56q-r89m",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-xj96-63gp-2gmr",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-xvh5-g6gv-559v",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-2xpw-w6gg-jr37",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of urllib3 found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-38jv-5279-wg99",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of urllib3 found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-gm62-xv2j-4w53",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of urllib3 found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-mh33-7rrq-662w",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of urllib3 found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-qccp-gfcp-xxvc",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of urllib3 found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-v845-jxx5-vc9f",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of urllib3 found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-vxq7-64xx-v4gw",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of urllib3 found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "werkzeug",
+          "id": "GHSA-2g68-c3qc-8985",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of werkzeug found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "werkzeug",
+          "id": "GHSA-gq9m-qvpx-68hc",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of werkzeug found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "werkzeug",
+          "id": "GHSA-j544-7q9p-6xp8",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of werkzeug found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "werkzeug",
+          "id": "GHSA-xg9f-g7g7-2323",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of werkzeug found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "werkzeug",
+          "id": "PYSEC-2023-221",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of werkzeug found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "flask",
+          "id": "GHSA-68rp-wp8r-4726",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "jinja2",
+          "id": "GHSA-cpwx-vrp4-4pq7",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of jinja2 found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "jinja2",
+          "id": "GHSA-g3rq-g295-4j3m",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of jinja2 found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "jinja2",
+          "id": "GHSA-h5c8-rqwp-cp95",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of jinja2 found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "jinja2",
+          "id": "GHSA-h75v-3vvj-5mfj",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of jinja2 found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "jinja2",
+          "id": "GHSA-q2x7-8rv6-6q7h",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of jinja2 found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-254f-3936-288h",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-4558-3h8r-v8xp",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-4rm8-3hmm-39fg",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-4x4j-2g7c-83w6",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-74r2-7ff9-mjj2",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-9hx2-hgq2-2g4f",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-fj7v-r99m-22gq",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-hf64-x4gq-p99h",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-hjfx-8p6c-g7gx",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-p8hx-v2p6-rp84",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-pw3c-h7wp-cvhx",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-r73j-pqj5-w3x7",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-vx6w-vv9f-6gvg",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-wjx4-4jcj-g98j",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-wqgw-9xfh-qf2g",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-xgh8-jp6q-p5x8",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-xrcv-f9gm-v42c",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "PYSEC-2022-42980",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "PYSEC-2023-175",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "requests",
+          "id": "GHSA-9wx4-h78v-vm56",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of Session (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "requests",
+          "id": "GHSA-gc5v-m9x4-r6x2",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of extract_zipped_paths (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "reachable"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-34jh-p97f-mpxf",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of urllib3 found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-g4mx-q9vg-27p4",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of urllib3 found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-gwvm-45gx-3cf8",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of urllib3 found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-pq67-6m6q-mj2v",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of urllib3 found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-r64q-w8jr-g9qp",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of urllib3 found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-wqvq-5m8c-6g24",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of urllib3 found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "werkzeug",
+          "id": "GHSA-29vq-49wr-vm6x",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of werkzeug found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "werkzeug",
+          "id": "GHSA-87hc-h4r5-73f7",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of werkzeug found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "werkzeug",
+          "id": "GHSA-f9vj-2wh5-fj8j",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of werkzeug found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "werkzeug",
+          "id": "GHSA-g6x2-hccm-hh4m",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of werkzeug found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "werkzeug",
+          "id": "GHSA-hgf8-39gv-g3f2",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of werkzeug found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "werkzeug",
+          "id": "PYSEC-2022-203",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of werkzeug found in your code (not proof that it is unused)",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-rr9w-vmjp-9cg9",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P4",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-4fx9-vc88-q2xc",
+          "truth": "unused",
+          "label": "not_found",
+          "reason": "no import of PIL found in your code (not proof that it is unused)",
+          "priority": "P4",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "werkzeug",
+          "id": "GHSA-px8h-6qxv-m22q",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "no import of werkzeug found in your code (not proof that it is unused)",
+          "priority": "P4",
+          "function_truth": "unlabelled"
+        }
+      ],
+      "suspicious": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 7,
+        "false_positives": [],
+        "missed": [],
+        "other_signals": []
+      },
+      "secrets": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "false_positives": [],
+        "missed": []
+      }
+    },
+    {
+      "name": "npm-web",
+      "description": "npm lockfile v3: nested and hoisted indirect packages, one planted typosquat with an install script.",
+      "packages": 8,
+      "advisories": 19,
+      "scg_seconds": 4.16,
+      "scg_status": "complete",
+      "scg": {
+        "tp": 19,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "misses": [],
+        "extras": [],
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "pip_audit_native": null,
+      "pip_audit_flat": null,
+      "scg_python": null,
+      "reachability": [],
+      "suspicious": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 6,
+        "false_positives": [],
+        "missed": [],
+        "other_signals": [
+          "lodahs: install_script (medium)"
+        ]
+      },
+      "secrets": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "false_positives": [],
+        "missed": []
+      }
+    },
+    {
+      "name": "poetry-service",
+      "description": "Poetry project: indirect dependencies exist only in poetry.lock.",
+      "packages": 7,
+      "advisories": 68,
+      "scg_seconds": 12.08,
+      "scg_status": "complete",
+      "scg": {
+        "tp": 68,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "misses": [],
+        "extras": [],
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "pip_audit_native": null,
+      "pip_audit_flat": {
+        "tp": 68,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 44,
+        "misses": [],
+        "extras": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "seconds": 5.54
+      },
+      "scg_python": {
+        "tp": 68,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "misses": [],
+        "extras": [],
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "reachability": [
+        {
+          "package": "django",
+          "id": "GHSA-r3xc-prgr-mg9p",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-xpfp-f569-q3p2",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "cryptography",
+          "id": "GHSA-3ww4-gg4f-jr7f",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "cryptography",
+          "id": "GHSA-537c-gmf6-5ccf",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "cryptography",
+          "id": "GHSA-x4qr-2fvf-3mr5",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-2hrw-hx67-34x6",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-53qw-q765-4fww",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-6cw3-g6wv-c2xv",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-8c5j-9r9f-c6w8",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-8x94-hmjh-97hq",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-jh3w-4vvf-mjgr",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-p99v-5w3c-jqq9",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-q2jf-h9jm-m7p4",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-qrw5-5h28-6cmg",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-rxjp-mfm9-w4wr",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-xxj9-f6rv-m3x4",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "sqlparse",
+          "id": "GHSA-2m57-hf25-phgg",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "sqlparse",
+          "id": "GHSA-f2ff-p2ww-7p4p",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "sqlparse",
+          "id": "GHSA-p5w8-wqhj-9hhf",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "sqlparse",
+          "id": "GHSA-prg7-hcfm-mfcr",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "sqlparse",
+          "id": "GHSA-pwgv-4x5q-6m9f",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-2gwj-7jmv-h26r",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of aggregate, annotate, extra (named in the advisory) was found; the library may still call it internally",
+          "priority": "P2",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-7cqx-w4gp-37v7",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-7xr5-9hcq-chf9",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-8qcx-xf44-272x",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-95rw-fx8r-36v6",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-frmv-pr5f-9mcr",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of Q, exclude, get (named in the advisory) was found; the library may still call it internally",
+          "priority": "P2",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-jrh2-hc4r-7jwx",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-p64x-8rxx-wf6q",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of Extract, Trunc (named in the advisory) was found; the library may still call it internally",
+          "priority": "P2",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-qm57-vhq3-3fwf",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-v6rh-hp5x-86rv",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-w24h-v9qh-8gxj",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of explain (named in the advisory) was found; the library may still call it internally",
+          "priority": "P2",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "sqlparse",
+          "id": "GHSA-27jp-wm6q-gp25",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "sqlparse",
+          "id": "GHSA-3496-9g83-7v6x",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "sqlparse",
+          "id": "GHSA-cfqr-cjx5-5jcm",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "sqlparse",
+          "id": "GHSA-rrm6-wvj7-cwh2",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "sqlparse",
+          "id": "GHSA-xmww-55xg-h3vc",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "not imported by your code, but used by other packages whose code is not analyzed",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "cryptography",
+          "id": "GHSA-r6ph-v2qm-q3c2",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of load_der_public_key, load_pem_public_key, public_key (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "cryptography",
+          "id": "GHSA-rhm9-p9w5-fwm7",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of update (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "reachable"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-6w2r-r2m5-xq5w",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of alias, annotate (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-h8gc-pgj2-vjm3",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of Truncator, chars, words (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-qmf9-6jqf-j8fq",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of UsernameField (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-qw25-v68c-qjf3",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of HttpResponsePermanentRedirect, HttpResponseRedirect, redirect (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "unclear"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-wvqv-fj8w-qmhm",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of GDALRaster (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "cryptography",
+          "id": "GHSA-5cpq-8wj7-hf2v",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "cryptography",
+          "id": "GHSA-jm77-qphf-c4w8",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "cryptography",
+          "id": "GHSA-m959-cc7f-wv43",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "cryptography",
+          "id": "GHSA-v8gr-m533-ghj9",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "cryptography",
+          "id": "GHSA-9v9h-cgj8-h64p",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of PKCS12_newpass, PKCS12_parse, PKCS12_unpack_authsafes, PKCS12_unpack_p7data, PKCS12_unpack_p7encdata, SMIME_write_PKCS7 (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "cryptography",
+          "id": "GHSA-jfhm-5ghh-2f97",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of pkcs7 (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "cryptography",
+          "id": "GHSA-w7pp-m8wf-vj6r",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of ECB, encryptor (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "cryptography",
+          "id": "PYSEC-2026-3553",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of CertificateBuilder, PolicyBuilder, Queue, SECP256R1, SHA256, asymmetric, build_material, certificate, clone, extensions, get, into, is_alive, join, new, oid, perf_counter, primitives, public_key, start, terminate, value, verification (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "cryptography",
+          "id": "PYSEC-2026-3554",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of CertificateBuilder, PolicyBuilder, SECP256R1, SHA256, asymmetric, oid, permit_all, primitives, public_key, random_serial_number, verification (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-68w8-qjq3-2gfm",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of admindocs (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-76g2-x83x-73r7",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of accepts, parse_header_parameters (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "reachable"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-7h4p-27mh-hmrw",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of uri_to_iri (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "unclear"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-c37w-4pqp-2hm7",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of SpatialReference, transform (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-crhf-3pfg-w68w",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of GDALRaster (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-mxcg-2f2x-4q92",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of get_supported_language_variant (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "unclear"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-q238-5cxm-5c9h",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of GEOSGeometry, GeometryField (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-rrqc-c2jx-6jgv",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of PasswordResetForm (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-vm8q-m57g-pff3",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of words (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-x869-hccf-fv7r",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of save_existing_objects (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-3h9f-r86x-qvjx",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of cache_page (named in the advisory) was found; the library may still call it internally",
+          "priority": "P4",
+          "function_truth": "unclear"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-8cjm-8mp7-r2xf",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of UpdateCacheMiddleware (named in the advisory) was found; the library may still call it internally",
+          "priority": "P4",
+          "function_truth": "unclear"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-923m-gv2p-w5qp",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of has_vary_header (named in the advisory) was found; the library may still call it internally",
+          "priority": "P4",
+          "function_truth": "unclear"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-h7pc-vwp9-298g",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of get_signed_cookie (named in the advisory) was found; the library may still call it internally",
+          "priority": "P4",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "django",
+          "id": "GHSA-rpcg-ffqj-qpjw",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of UpdateCacheMiddleware, cache_page (named in the advisory) was found; the library may still call it internally",
+          "priority": "P4",
+          "function_truth": "unclear"
+        }
+      ],
+      "suspicious": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 7,
+        "false_positives": [],
+        "missed": [],
+        "other_signals": []
+      },
+      "secrets": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "false_positives": [],
+        "missed": []
+      }
+    },
+    {
+      "name": "secrets-squats",
+      "description": "Planted typosquats and an internal-looking name among legitimate packages; fake secrets and look-alike decoys.",
+      "packages": 12,
+      "advisories": 9,
+      "scg_seconds": 5.15,
+      "scg_status": "complete",
+      "scg": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "misses": [],
+        "extras": [],
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "pip_audit_native": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 6,
+        "misses": [],
+        "extras": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "seconds": 7.86
+      },
+      "pip_audit_flat": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 6,
+        "misses": [],
+        "extras": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "seconds": 7.58
+      },
+      "scg_python": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "misses": [],
+        "extras": [],
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "reachability": [],
+      "suspicious": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 0,
+        "tn": 6,
+        "false_positives": [
+          "elasticsearch8"
+        ],
+        "missed": [],
+        "other_signals": []
+      },
+      "secrets": {
+        "tp": 7,
+        "fp": 1,
+        "fn": 0,
+        "false_positives": [
+          "config/settings.py:10"
+        ],
+        "missed": []
+      }
+    },
+    {
+      "name": "tricky-reach",
+      "description": "Reachability edge cases: aliased import with a different import name, a dynamic plugin loader, a package used only in tests.",
+      "packages": 5,
+      "advisories": 95,
+      "scg_seconds": 2.96,
+      "scg_status": "complete",
+      "scg": {
+        "tp": 95,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "misses": [],
+        "extras": [],
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "pip_audit_native": {
+        "tp": 95,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 78,
+        "misses": [],
+        "extras": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "seconds": 4.59
+      },
+      "pip_audit_flat": {
+        "tp": 95,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 78,
+        "misses": [],
+        "extras": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "seconds": 5.26
+      },
+      "scg_python": {
+        "tp": 95,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "misses": [],
+        "extras": [],
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "reachability": [
+        {
+          "package": "pillow",
+          "id": "GHSA-332p-7hrc-92wf",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "uses thumbnail, named in the advisory",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-8g5g-8vmr-9782",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "uses thumbnail, named in the advisory",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-3f63-hfp8-52jq",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-57h3-9rgr-c24m",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-7534-mm45-c74v",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-8vj2-vxx3-667w",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-22hg-r758-rrw9",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "uses Image, thumbnail, named in the advisory",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-45hq-cxwh-f6vc",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "uses Image, named in the advisory",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-7mwm-ghpf-9vrm",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "uses Image, thumbnail, named in the advisory",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-8v84-f9pq-wr9x",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "uses Image, named in the advisory",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-xcvg-w56q-r89m",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "uses thumbnail, named in the advisory",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-xvh5-g6gv-559v",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "uses thumbnail, named in the advisory",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "python-jose",
+          "id": "GHSA-3qf3-8w2g-rqmx",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pyyaml",
+          "id": "GHSA-6757-jp84-gxfx",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "no import found, but your code uses dynamic imports",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pyyaml",
+          "id": "GHSA-8q59-q68h-6hv4",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "no import found, but your code uses dynamic imports",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-3wvg-mj6g-m9cv",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-44wm-f244-xhp3",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-77gc-v2xv-rvvh",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-7r7m-5h27-29hp",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-8ghj-p4vj-mr35",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-8xjq-8fcg-g5hw",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-95q3-8gr9-gm8w",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-98vv-pw6r-q6q4",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-9j59-75qj-795w",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-f4w8-cv6p-x6r5",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-f5g8-5qq7-938w",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-g6rj-rv7j-xwp4",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-gg2r-wvfm-q9rx",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-j7hp-h8jx-5ppr",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-m2vv-5vj5-2hm7",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-mvg9-xffr-p774",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-p43w-g3c5-g5mq",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-p4wg-p73j-c528",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-q5hq-fp76-qmrc",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-rwv7-3v45-hg29",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-vqcj-wrf2-7v73",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-74r2-7ff9-mjj2",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "uses thumbnail, named in the advisory",
+          "priority": "P1",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "lxml",
+          "id": "GHSA-vfmq-68hx-4jfw",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "no import found, but your code uses dynamic imports",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-2xpw-w6gg-jr37",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "no import found, but your code uses dynamic imports",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-38jv-5279-wg99",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "no import found, but your code uses dynamic imports",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-gm62-xv2j-4w53",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "no import found, but your code uses dynamic imports",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-mh33-7rrq-662w",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "no import found, but your code uses dynamic imports",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-qccp-gfcp-xxvc",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "no import found, but your code uses dynamic imports",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-v845-jxx5-vc9f",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "no import found, but your code uses dynamic imports",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-vxq7-64xx-v4gw",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "no import found, but your code uses dynamic imports",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-5x8w-8jj5-q52h",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of BytesIO, encode, free, getvalue, image_contents, load, main, parse_args, personality, subimage_header, system, tobytes (named in the advisory) was found; the library may still call it internally",
+          "priority": "P2",
+          "function_truth": "reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-9hx2-hgq2-2g4f",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-hf64-x4gq-p99h",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-hjfx-8p6c-g7gx",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-pw3c-h7wp-cvhx",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-r73j-pqj5-w3x7",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-w889-685w-c8fh",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of Ghostscript, abspath, load, mkstemp (named in the advisory) was found; the library may still call it internally",
+          "priority": "P2",
+          "function_truth": "reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-wjx4-4jcj-g98j",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-xrcv-f9gm-v42c",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "PYSEC-2022-42980",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "PYSEC-2023-175",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "python-jose",
+          "id": "GHSA-cjwg-qfpm-7377",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "lxml",
+          "id": "GHSA-55x5-fj6c-h6m8",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "no import found, but your code uses dynamic imports",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "lxml",
+          "id": "GHSA-jq4v-f5q6-mjqq",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "no import found, but your code uses dynamic imports",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "lxml",
+          "id": "GHSA-wrxv-2j5q-m38w",
+          "truth": "unused",
+          "label": "unknown",
+          "reason": "no import found, but your code uses dynamic imports",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-rr9w-vmjp-9cg9",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "python-jose",
+          "id": "PYSEC-2025-185",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-34jh-p97f-mpxf",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "no import found, but your code uses dynamic imports",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-g4mx-q9vg-27p4",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "no import found, but your code uses dynamic imports",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-gwvm-45gx-3cf8",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "no import found, but your code uses dynamic imports",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-pq67-6m6q-mj2v",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "no import found, but your code uses dynamic imports",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-r64q-w8jr-g9qp",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "no import found, but your code uses dynamic imports",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "urllib3",
+          "id": "GHSA-wqvq-5m8c-6g24",
+          "truth": "used",
+          "label": "unknown",
+          "reason": "no import found, but your code uses dynamic imports",
+          "priority": "P2",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-27h8-gf7j-v5hc",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of ImagingExpand, _setup, copy, crop, expand, load, new, seek, strip, test_rankfilter_properties (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-3j72-p6qg-6xp7",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of TarIO, read (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-58r4-6rv3-gfh8",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of apply, get_on_pixels, match (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-5x94-69rx-g8h2",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of MockFont, _decompression_bomb_check, new, register_open, to_imagefont (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-62p4-gmf7-7g93",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of fileno, size, tobytes (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-6r8x-57c9-28j4",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of ArgumentParser, ImagingCrop, ImagingPaste, _paste, alpha_composite, crop, flush, main, parse_args, paste, tobytes (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-9hw9-ch79-4vh6",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of apply, cmsDoTransform, findLCMStype, free, getim, tobytes (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-9v9v-9qvf-h2hj",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of load (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-f2g6-542v-9j58",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of _save, linearize_page_tree, make_pdf, monotonic, read_indirect, read_pdf_info, read_prev_trailer, rewrite_pages, save, start_writing, tell, test_duplicate_xref_entry, test_page_tree_parent_loop, test_trailer_loop, write_catalog, write_xref_and_trailer (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-g842-9rc4-69pw",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of _open, load, load_prepare, seek (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "unclear"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-jg86-v3jv-hrpm",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of BytesIO, _save, del_root, keys, load, next_object_id, process_time, rewrite_pages (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-jjj6-mw9f-p565",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of PdfParser, decode, decompress, encode, read_pdf_info, time (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-mrfp-p49p-3hf2",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of decode, encode, getvalue, linearize_page_tree, main, monotonic, rewrite_pages, values (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-pchr-8j38-3x4p",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of BytesIO, DefaultSelector, clear, decompressobj, fileno, get_map, getvalue, hexdigest, is_dir, is_file, items, limits, load, machine, main, monotonic, parse_args, read_bytes, resolve, splitlines, wait (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-phj9-mv4w-65pm",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of _decompression_bomb_check, _open, load, load_prepare, register_open (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-q45j-58j2-45rg",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of BytesIO, ImageFileDirectory_v2, TIFFRGBAImageGet, TIFFReadEncodedStrip, TIFFReadScanline, TIFFReadTile, TIFFStripSize, TIFFTileSize, _decodeAsRGBA, _decodeStrip, _decodeTile, collect, getextrema, getvalue, load, realloc, rstrip, sort, tobytes (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-xj96-63gp-2gmr",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of BytesIO, ImagingExpand, expand, getvalue, load (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-4fx9-vc88-q2xc",
+          "truth": "used",
+          "label": "reachable",
+          "reason": "imported; the advisory names no specific function",
+          "priority": "P3",
+          "function_truth": "unlabelled"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-254f-3936-288h",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of PdfParser, encode, get_value, linearize_page_tree, read_pdf_info (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-4558-3h8r-v8xp",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of frombuffer, frombytes, tobytes (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-4rm8-3hmm-39fg",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of ImageFont, getbbox, getlength, getmask, getsize, main (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "unclear"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-4x4j-2g7c-83w6",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of ImageShow, WindowsViewer, get_command, mkdtemp, quote, read, show_file, system (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-fj7v-r99m-22gq",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of BytesIO, ImagingTgaRleEncode, _setimage, getvalue, hexdigest, memcpy (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-p8hx-v2p6-rp84",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of BytesIO, Iterator, _open_core, getvalue, load, seek (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-vx6w-vv9f-6gvg",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of Ghostscript, _decompression_bomb_check, _open, catch_warnings, copy, has_ghostscript, load, mkdtemp, mkstemp, test_load (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "not_reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-wqgw-9xfh-qf2g",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of BytesIO, ImageFileDirectory_v2, _get_ifd_dict, _getexif, _open, _read_dpi_from_exif, _safe_read, _seek, aliased_ifd, exif_transpose, getexif, getvalue, items, load, load_from_fp, reset, rss, seek, split, tell, test_tag_data_larger_than_file, test_tag_group_data, test_tag_offset, values (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "reachable"
+        },
+        {
+          "package": "pillow",
+          "id": "GHSA-xgh8-jp6q-p5x8",
+          "truth": "used",
+          "label": "not_found",
+          "reason": "imported, but no direct use of _accept, _open, feed, match, perf_counter, test_redos (named in the advisory) was found; the library may still call it internally",
+          "priority": "P3",
+          "function_truth": "reachable"
+        }
+      ],
+      "suspicious": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 5,
+        "false_positives": [],
+        "missed": [],
+        "other_signals": []
+      },
+      "secrets": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "false_positives": [],
+        "missed": []
+      }
+    }
+  ],
+  "totals": {
+    "scg": {
+      "tp": 306,
+      "fp": 0,
+      "fn": 0,
+      "duplicates": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "scg_python": {
+      "tp": 287,
+      "fp": 0,
+      "fn": 0,
+      "duplicates": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "pip_audit_native": {
+      "tp": 219,
+      "fp": 0,
+      "fn": 0,
+      "duplicates": 179,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "pip_audit_flat": {
+      "tp": 287,
+      "fp": 0,
+      "fn": 0,
+      "duplicates": 223,
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "reachability": {
+    "tp": 8,
+    "fp": 3,
+    "fn": 3,
+    "tn": 1,
+    "recall": 0.727,
+    "packages": [
+      {
+        "project": "flask-app",
+        "package": "flask",
+        "truth": "used",
+        "verdict": "imported",
+        "findings": 4
+      },
+      {
+        "project": "flask-app",
+        "package": "jinja2",
+        "truth": "used",
+        "verdict": "not imported",
+        "findings": 6
+      },
+      {
+        "project": "flask-app",
+        "package": "pillow",
+        "truth": "unused",
+        "verdict": "not imported",
+        "findings": 73
+      },
+      {
+        "project": "flask-app",
+        "package": "pyyaml",
+        "truth": "used",
+        "verdict": "imported",
+        "findings": 2
+      },
+      {
+        "project": "flask-app",
+        "package": "requests",
+        "truth": "used",
+        "verdict": "imported",
+        "findings": 5
+      },
+      {
+        "project": "flask-app",
+        "package": "urllib3",
+        "truth": "used",
+        "verdict": "not imported",
+        "findings": 13
+      },
+      {
+        "project": "flask-app",
+        "package": "werkzeug",
+        "truth": "used",
+        "verdict": "not imported",
+        "findings": 12
+      },
+      {
+        "project": "poetry-service",
+        "package": "cryptography",
+        "truth": "used",
+        "verdict": "imported",
+        "findings": 14
+      },
+      {
+        "project": "poetry-service",
+        "package": "django",
+        "truth": "used",
+        "verdict": "imported",
+        "findings": 44
+      },
+      {
+        "project": "poetry-service",
+        "package": "sqlparse",
+        "truth": "unused",
+        "verdict": "unknown",
+        "findings": 10
+      },
+      {
+        "project": "tricky-reach",
+        "package": "lxml",
+        "truth": "unused",
+        "verdict": "unknown",
+        "findings": 4
+      },
+      {
+        "project": "tricky-reach",
+        "package": "pillow",
+        "truth": "used",
+        "verdict": "imported",
+        "findings": 73
+      },
+      {
+        "project": "tricky-reach",
+        "package": "python-jose",
+        "truth": "used",
+        "verdict": "imported",
+        "findings": 3
+      },
+      {
+        "project": "tricky-reach",
+        "package": "pyyaml",
+        "truth": "unused",
+        "verdict": "unknown",
+        "findings": 2
+      },
+      {
+        "project": "tricky-reach",
+        "package": "urllib3",
+        "truth": "used",
+        "verdict": "unknown",
+        "findings": 13
+      }
+    ],
+    "function_dismissals": {
+      "reachable": 11,
+      "not_reachable": 41,
+      "unclear": 9,
+      "unlabelled": 0,
+      "total": 61,
+      "correct_share": 0.788,
+      "wrong": [
+        "cryptography GHSA-rhm9-p9w5-fwm7",
+        "django GHSA-76g2-x83x-73r7",
+        "pillow GHSA-4558-3h8r-v8xp",
+        "pillow GHSA-5x8w-8jj5-q52h",
+        "pillow GHSA-62p4-gmf7-7g93",
+        "pillow GHSA-9v9v-9qvf-h2hj",
+        "pillow GHSA-q45j-58j2-45rg",
+        "pillow GHSA-w889-685w-c8fh",
+        "pillow GHSA-wqgw-9xfh-qf2g",
+        "pillow GHSA-xgh8-jp6q-p5x8",
+        "requests GHSA-gc5v-m9x4-r6x2"
+      ]
+    }
+  },
+  "suspicious": {
+    "tp": 6,
+    "fp": 1,
+    "fn": 0,
+    "tn": 31,
+    "precision": 0.857,
+    "recall": 1.0
+  },
+  "secrets": {
+    "tp": 7,
+    "fp": 1,
+    "fn": 0,
+    "precision": 0.875,
+    "recall": 1.0
+  }
+}

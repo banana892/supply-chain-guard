@@ -15,7 +15,7 @@ GitHub Action, and **never installs or runs the packages it scans**.
 |---|---|
 | **Reads dependencies** | `requirements.txt` (with `-r` includes), `pyproject.toml` (PEP 621, PEP 735, Poetry), `poetry.lock`, `package-lock.json` v1–v3. Indirect dependencies are read wherever a lockfile lists them. |
 | **Known vulnerabilities** | [OSV.dev](https://osv.dev) batch API with a local cache. GHSA, PYSEC and CVE aliases are merged into one finding. If OSV can't be reached, the result is **"incomplete"** (exit code 3), never "clean". |
-| **Reachability (Python)** | Parses your code with `ast`, without importing it. Labels each finding **reachable**, **unknown** or **not_found**. "not_found" is never treated as safe: it lowers the score but the finding stays in the report. |
+| **Reachability (Python)** | Parses your code with `ast`, without importing it. Labels each finding **reachable**, **unknown** or **not_found**. Uses PyPI dependency lists to spot packages used only through other packages. "not_found" is never treated as safe: it lowers the score but the finding stays in the report. |
 | **Ranking** | Score = severity + reachability + fix available, giving P1–P4. Every score comes with its breakdown, e.g. `CRITICAL +50 \| function used +40 \| fix available +10`. |
 | **Suspicious packages** | Typosquats (one edit away, or a prefix/suffix like `requests-py`) of the top 1000 packages, packages under 30 days old, install scripts, and names missing from the registry (dependency confusion). |
 | **Secrets** | 8 token formats plus a generic rule (`api_key = "..."` with high entropy). Values are **always masked** (`sk_l********`) in every output. |
@@ -130,21 +130,23 @@ Only one runtime dependency: [`packaging`](https://pypi.org/project/packaging/).
 
 ## Evaluation
 
-I ran it on five hand-labelled test projects and compared it with pip-audit 2.10.1. The full write-up,
-including what the numbers can't show, is in **[EVALUATION.md](EVALUATION.md)**.
+I ran it on hand-labelled test projects and compared it with pip-audit 2.10.1. Version 0.1.0's evaluation
+found three weaknesses. Version 0.2.0 fixes them, and was tested on a project added *after* the fixes. The
+full write-up, including what the numbers can't show, is in **[EVALUATION.md](EVALUATION.md)**.
 
 | | Result |
 |---|---|
-| Vulnerabilities (ground truth: OSV) | 306 / 306 found, 0 extra. pip-audit found the same on the formats it can read, but can't read `poetry.lock` or npm lockfiles without installing, and showed most advisories twice. |
-| Reachability: is the package used? | 8 of 11 used packages kept in view. **3 missed**: used only through Flask/requests. |
-| Reachability: is the named function called? | 41 correct dismissals, **11 wrong** (the library calls it internally, e.g. Pillow decoders via `Image.open`), 9 unclear. |
+| Vulnerabilities (ground truth: OSV) | 385 / 385 found, 0 extra. pip-audit found the same on the formats it can read, but can't read `poetry.lock` or npm lockfiles without installing, and showed most advisories twice. |
+| Reachability: is the package used? | Unseen project: 5 of 6 kept (miss: an optional-extra dependency). Original projects: 9 of 11, up from 8 (Flask 0.12.2 has no dependency list on PyPI). |
+| Reachability: is the named function called? | Wrong dismissals 11 → 3 on the original projects, 0 on the unseen one. The cost: more unreachable findings kept as "unknown" (18 on the original projects). |
 | Suspicious packages | 6 / 6 planted names found, 1 false alarm (`elasticsearch8`). |
-| Secrets | 7 / 7 found, 1 false alarm on a decoy. |
+| Secrets | 10 / 10 found, 0 false alarms (was 1 in 0.1.0). |
 
 ## Limitations
 
 - **Reachability is static and Python-only.** It sees imports and direct calls in your own code. It can't see
-  calls made inside libraries, dynamic dispatch, or anything in npm projects. "not_found" means "not seen", which
+  calls made inside libraries (except a small table of dispatching calls like Pillow's `Image.open`), dynamic
+  dispatch, or anything in npm projects. "not_found" means "not seen", which
   is why it lowers a score instead of hiding the finding.
 - **Function names come from advisory text.** OSV's PyPI records rarely list affected functions, so the names
   are read from the summary and details, which can be noisy.
@@ -161,7 +163,7 @@ including what the numbers can't show, is in **[EVALUATION.md](EVALUATION.md)**.
 
 ```sh
 pip install -e ".[dev]"
-pytest -q                 # 185 tests, offline (SCG_LIVE=1 adds a live OSV test)
+pytest -q                 # 190 tests, offline (SCG_LIVE=1 adds a live OSV test)
 ruff check . && ruff format --check .
 pip install -e ".[eval]" && python eval/run_eval.py   # evaluation, needs network
 ```

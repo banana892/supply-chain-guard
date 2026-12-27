@@ -250,6 +250,7 @@ def evaluate_project(src: Path, work: Path, rng: random.Random) -> dict:
     scg, scg_secs = run_scg(project, work / "scg-cache")
     result = {
         "name": src.name,
+        "unseen": bool(expected.get("unseen")),
         "description": expected["description"],
         "packages": len(packages),
         "advisories": sum(len(g) for g in truth.values()),
@@ -332,8 +333,9 @@ def evaluate_project(src: Path, work: Path, rng: random.Random) -> dict:
     return result
 
 
-def imported_but_not_called(row: dict) -> bool:
-    return row["label"] == "not_found" and row["reason"].startswith("imported")
+def function_level(row: dict) -> bool:
+    """The package is imported and the advisory names functions the code was not seen calling."""
+    return row["reason"].startswith(("imported, but", "no direct use of"))
 
 
 def package_verdicts(projects: list[dict]) -> list[dict]:
@@ -345,7 +347,7 @@ def package_verdicts(projects: list[dict]) -> list[dict]:
             per.setdefault(row["package"], []).append(row)
         for pkg, rows in sorted(per.items()):
             labels = {r["label"] for r in rows}
-            if "reachable" in labels or any(imported_but_not_called(r) for r in rows):
+            if "reachable" in labels or any(function_level(r) for r in rows):
                 verdict = "imported"
             else:
                 verdict = "unknown" if "unknown" in labels else "not imported"
@@ -371,8 +373,110 @@ def package_confusion(verdicts: list[dict]) -> dict:
     return m
 
 
+def group_metrics(projects: list[dict]) -> dict:
+    verdicts = package_verdicts(projects)
+    reach = package_confusion(verdicts)
+    reach |= {"recall": ratio(reach["tp"], reach["tp"] + reach["fn"]), "packages": verdicts}
+    rows = [r for p in projects for r in p["reachability"] if function_level(r)]
+    cells = {"dismissed_correct": 0, "dismissed_wrong": 0, "kept_reachable": 0, "kept_noise": 0}
+    other = {"unclear": 0, "unlabelled": 0}
+    wrong = []
+    for r in rows:
+        t = r["function_truth"]
+        if t in other:
+            other[t] += 1
+            continue
+        kept, reachable = r["label"] != "not_found", t == "reachable"
+        if kept:
+            cells["kept_reachable" if reachable else "kept_noise"] += 1
+        else:
+            cells["dismissed_wrong" if reachable else "dismissed_correct"] += 1
+            if reachable:
+                wrong.append(f"{r['package']} {r['id']}")
+    reach["functions"] = cells | other | {"total": len(rows), "wrongly_dismissed": sorted(wrong)}
+    return {
+        "projects": [p["name"] for p in projects],
+        "reachability": reach,
+        "suspicious": prf({k: sum(p["suspicious"][k] for p in projects) for k in ("tp", "fp", "fn", "tn")}),
+        "secrets": prf({k: sum(p["secrets"][k] for p in projects) for k in ("tp", "fp", "fn")}),
+    }
+
+
 def fmt(x) -> str:
     return "n/a" if x is None else f"{x:.2f}" if isinstance(x, float) else str(x)
+
+
+def group_markdown(n: int, title: str, g: dict, P: list[dict]) -> list[str]:
+    r, s, k = g["reachability"], g["suspicious"], g["secrets"]
+    fd = r["functions"]
+    out = [
+        "",
+        f"## {n}. {title}",
+        "",
+        f"Projects: {', '.join(g['projects'])}.",
+        "",
+        "### Reachability: is the package used at all? (one row per package with findings)",
+        "",
+        "Truth is a hand label: used by the app's own code, directly or through another package. "
+        '"Kept" = the tool said imported or unknown; "dismissed" = not_found because no import was seen.',
+        "",
+        "| | Truth: used | Truth: unused |",
+        "|---|---|---|",
+        f"| Kept in view | {r['tp']} (correct) | {r['fp']} (noise) |",
+        f"| Dismissed | {r['fn']} (**missed**) | {r['tn']} (correct) |",
+        "",
+        f"Recall on used packages: {fmt(r['recall'])}.",
+        "",
+        "| Project | Package | Truth | Tool | Findings |",
+        "|---|---|---|---|---|",
+        *[
+            f"| {v['project']} | {v['package']} | {v['truth']} | {v['verdict']} | {v['findings']} |"
+            for v in r["packages"]
+        ],
+        "",
+        "### Reachability: imported, but the advisory's function was not seen being called",
+        "",
+        f"{fd['total']} findings. Each was judged by hand from the advisory summary (one annotator, labels in "
+        "each project's expected.toml):",
+        "",
+        "| | Truth: reachable | Truth: not reachable |",
+        "|---|---|---|",
+        f"| Kept in view (unknown) | {fd['kept_reachable']} (correct) | {fd['kept_noise']} (noise) |",
+        f"| Dismissed (not_found) | {fd['dismissed_wrong']} (**wrong**) | {fd['dismissed_correct']} (correct) |",
+        "",
+        f"Unclear: {fd['unclear']}. Not labelled yet (new advisories): {fd['unlabelled']}. "
+        f"Wrongly dismissed: {', '.join(fd['wrongly_dismissed']) or 'none'}.",
+        "",
+        "### Suspicious packages",
+        "",
+        "Scored: typosquat and not-on-registry signals of medium or high severity, against names planted on purpose.",
+        "",
+        f"Planted found {s['tp']}, missed {s['fn']}, false alarms {s['fp']}, legitimate packages left alone {s['tn']}. "
+        f"Precision {fmt(s['precision'])}, recall {fmt(s['recall'])}.",
+        "",
+    ]
+    for p in P:
+        x = p["suspicious"]
+        if x["false_positives"] or x["missed"] or x["other_signals"]:
+            out.append(
+                f"- **{p['name']}**: false alarms {x['false_positives'] or 'none'}; missed {x['missed'] or 'none'}; "
+                f"other signals (not scored) {x['other_signals'] or 'none'}"
+            )
+    out += [
+        "",
+        "### Secrets",
+        "",
+        f"Planted found {k['tp']}, missed {k['fn']}, false alarms on decoys {k['fp']}. "
+        f"Precision {fmt(k['precision'])}, recall {fmt(k['recall'])}.",
+        "",
+    ]
+    for p in P:
+        x = p["secrets"]
+        if x["false_positives"] or x["missed"]:
+            out.append(
+                f"- **{p['name']}**: false alarms {x['false_positives'] or 'none'}; missed {x['missed'] or 'none'}"
+            )
+    return out
 
 
 def write_markdown(results: dict) -> str:
@@ -419,78 +523,18 @@ def write_markdown(results: dict) -> str:
                 out.append(
                     f"- **{p['name']} / {tool}**: missed {m['misses'] or 'none'}; extra {m['extras'] or 'none'}"
                 )
-    r = results["reachability"]
-    fd = r["function_dismissals"]
+    titles = {
+        "original": "Original projects (the 0.2.0 fixes were designed while looking at these: optimistic)",
+        "unseen": "Unseen projects (added after the fixes, labels written first: the fair test)",
+    }
+    n = 1
+    for name, g in results["groups"].items():
+        if g["projects"]:
+            n += 1
+            out += group_markdown(n, titles[name], g, [p for p in P if p["name"] in g["projects"]])
     out += [
         "",
-        "## 2. Reachability (Python)",
-        "",
-        "### 2a. Is the package used at all? (one row per package with findings)",
-        "",
-        "Truth is a hand label: used by the app's own code, directly or through another package. "
-        '"Kept" = the tool said imported or unknown; "dismissed" = not_found because no import was seen.',
-        "",
-        "| | Truth: used | Truth: unused |",
-        "|---|---|---|",
-        f"| Kept in view | {r['tp']} (correct) | {r['fp']} (noise) |",
-        f"| Dismissed | {r['fn']} (**missed**) | {r['tn']} (correct) |",
-        "",
-        f"Recall on used packages: {fmt(r['recall'])}.",
-        "",
-        "| Project | Package | Truth | Tool | Findings |",
-        "|---|---|---|---|---|",
-        *[
-            f"| {v['project']} | {v['package']} | {v['truth']} | {v['verdict']} | {v['findings']} |"
-            for v in r["packages"]
-        ],
-        "",
-        "### 2b. Imported, but the advisory's function was not seen being called",
-        "",
-        f"The tool dismissed {fd['total']} findings this way. Each was judged by hand from the advisory summary "
-        "(one annotator, labels in each project's expected.toml):",
-        "",
-        f"- correctly dismissed (not reachable): {fd['not_reachable']}",
-        f"- **wrongly dismissed (reachable through the library's own code)**: {fd['reachable']}",
-        f"- unclear (depends on settings not in the project): {fd['unclear']}",
-        f"- not labelled yet (new advisories since the labels were written): {fd['unlabelled']}",
-        "",
-        f"Share of clear-cut dismissals that were right: {fmt(fd['correct_share'])}. Wrong ones: {', '.join(fd['wrong']) or 'none'}.",
-    ]
-    s, k = results["suspicious"], results["secrets"]
-    out += [
-        "",
-        "## 3. Suspicious packages",
-        "",
-        "Scored: typosquat and not-on-registry signals of medium or high severity, against the names planted on purpose.",
-        "",
-        f"Planted found {s['tp']}, missed {s['fn']}, false alarms {s['fp']}, legitimate packages left alone {s['tn']}. "
-        f"Precision {fmt(s['precision'])}, recall {fmt(s['recall'])}.",
-        "",
-    ]
-    for p in P:
-        x = p["suspicious"]
-        if x["false_positives"] or x["missed"] or x["other_signals"]:
-            out.append(
-                f"- **{p['name']}**: false alarms {x['false_positives'] or 'none'}; missed {x['missed'] or 'none'}; "
-                f"other signals (not scored) {x['other_signals'] or 'none'}"
-            )
-    out += [
-        "",
-        "## 4. Secrets",
-        "",
-        f"Planted found {k['tp']}, missed {k['fn']}, false alarms on decoys {k['fp']}. "
-        f"Precision {fmt(k['precision'])}, recall {fmt(k['recall'])}.",
-        "",
-    ]
-    for p in P:
-        x = p["secrets"]
-        if x["false_positives"] or x["missed"]:
-            out.append(
-                f"- **{p['name']}**: false alarms {x['false_positives'] or 'none'}; missed {x['missed'] or 'none'}"
-            )
-    out += [
-        "",
-        "## 5. Run time (cold cache, includes network)",
+        f"## {n + 1}. Run time (cold cache, includes network)",
         "",
         "| Project | scg | pip-audit (own input) |",
         "|---|---|---|",
@@ -514,21 +558,10 @@ def main() -> None:
             if p.get(tool):
                 acc = add(acc, p[tool])
         totals[tool] = prf(acc)
-    verdicts = package_verdicts(projects)
-    reach = package_confusion(verdicts)
-    reach |= {"recall": ratio(reach["tp"], reach["tp"] + reach["fn"]), "packages": verdicts}
-    fn_rows = [r for p in projects for r in p["reachability"] if imported_but_not_called(r)]
-    count = {
-        k: sum(r["function_truth"] == k for r in fn_rows)
-        for k in ("reachable", "not_reachable", "unclear", "unlabelled")
+    groups = {
+        name: group_metrics([p for p in projects if p["unseen"] == unseen])
+        for name, unseen in (("original", False), ("unseen", True))
     }
-    reach["function_dismissals"] = count | {
-        "total": len(fn_rows),
-        "correct_share": ratio(count["not_reachable"], count["not_reachable"] + count["reachable"]),
-        "wrong": sorted(f"{r['package']} {r['id']}" for r in fn_rows if r["function_truth"] == "reachable"),
-    }
-    sus = prf({k: sum(p["suspicious"][k] for p in projects) for k in ("tp", "fp", "fn", "tn")})
-    sec = prf({k: sum(p["secrets"][k] for p in projects) for k in ("tp", "fp", "fn")})
 
     results = {
         "generated_at": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
@@ -539,9 +572,7 @@ def main() -> None:
         },
         "projects": projects,
         "totals": totals,
-        "reachability": reach,
-        "suspicious": sus,
-        "secrets": sec,
+        "groups": groups,
     }
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "results" / "results.json").write_text(json.dumps(results, indent=2) + "\n")

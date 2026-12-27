@@ -2,11 +2,13 @@
 or a name nobody owns on the public registry. Registry metadata is read; packages are never installed.
 """
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from functools import cache
 from importlib.resources import files
 from urllib.parse import quote
 
+from packaging.requirements import InvalidRequirement, Requirement
 from packaging.utils import canonicalize_name
 
 from .models import Dependency, Suspicion
@@ -134,6 +136,52 @@ class RegistryClient(JsonClient):
             info = {"missing": True}
         self.cache.set(key, info)
         return info
+
+    def _requires(self, d: Dependency) -> list[str] | None:
+        """Names a released PyPI version depends on, without optional extras; None when PyPI has no
+        dependency metadata for it (common for old releases), which is not the same as "none".
+        Cached for good: a published version's metadata does not change."""
+        key = f"requires:PyPI:{d.name}:{d.version}"
+        cached = self.cache.get(key)
+        if cached is not None:
+            return cached["requires"]
+        info = self._call("GET", f"https://pypi.org/pypi/{d.name}/{d.version}/json")["info"]
+        if info.get("requires_dist") is None:
+            self.cache.set(key, {"requires": None})
+            return None
+        names = set()
+        for line in info["requires_dist"]:
+            try:
+                req = Requirement(line)
+            except InvalidRequirement:
+                continue
+            # shortcut: extras the project asked for (pkg[extra]) are ignored, upgrade if that causes misses
+            if req.marker is None or "extra" not in str(req.marker):
+                names.add(str(canonicalize_name(req.name)))
+        self.cache.set(key, {"requires": sorted(names)})
+        return sorted(names)
+
+    def requirements(self, deps: list[Dependency]) -> tuple[dict[str, list[str]], list[str]]:
+        """({package: [project packages that require it]}, [packages whose dependencies are unknown:
+        lookup failed or PyPI has no metadata]). Lets reachability tell "unused" from "used only
+        through another package"."""
+        pinned = [d for d in deps if d.ecosystem == "PyPI" and d.version]
+
+        def one(d):
+            try:
+                return d, self._requires(d)
+            except (FetchError, KeyError, TypeError, ValueError):
+                return d, None  # shortcut: errors and missing metadata share one note; split if users ask
+
+        required_by: dict[str, list[str]] = {}
+        failed = []
+        with ThreadPoolExecutor(8) as pool:
+            for d, names in pool.map(one, pinned):
+                if names is None:
+                    failed.append(d.name)
+                for n in names or []:
+                    required_by.setdefault(n, []).append(d.name)
+        return required_by, failed
 
     def check(self, deps: list[Dependency], now: datetime | None = None) -> tuple[list[Suspicion], list[str]]:
         """Return (suspicions, errors). Popular packages are skipped: they are not new, and their

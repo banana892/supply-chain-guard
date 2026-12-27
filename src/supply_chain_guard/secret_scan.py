@@ -44,9 +44,17 @@ def mask(secret: str) -> str:
     return secret[: min(4, len(secret) // 4)] + "********"
 
 
+ENV_NAME = re.compile(r"[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+")  # GITHUB_TOKEN_VALUE: a variable name, not a value
+
+
 def _plausible(value: str) -> bool:
     low = value.lower()
-    return entropy(value) >= MIN_ENTROPY and not any(p in low for p in PLACEHOLDERS) and len(set(value)) > 4
+    return (
+        entropy(value) >= MIN_ENTROPY
+        and not any(p in low for p in PLACEHOLDERS)
+        and len(set(value)) > 4
+        and not ENV_NAME.fullmatch(value)
+    )
 
 
 def _bare_allowed(path: Path) -> bool:

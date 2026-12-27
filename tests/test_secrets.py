@@ -84,3 +84,11 @@ def test_raw_secret_never_appears_in_cli_output(tmp_path, capsys, monkeypatch):
         for s in FAKE.values():
             assert s not in text and s[4:] not in text
     assert len(json.loads(text)["secrets"]) == len(FAKE)
+
+
+def test_generic_rule_skips_values_that_are_variable_names():
+    assert scan_text('GITHUB_TOKEN_ENV = "GITHUB_TOKEN_VALUE"', "a.py", False) == []
+    assert scan_text('api_key = "PROD_STRIPE_KEY2"', "a.py", False) == []
+    # mixed case or no underscore still counts
+    mixed = "Xq7_" + "Lm9Pz2_Kd8Rt"
+    assert scan_text(f'api_key = "{mixed}"', "a.py", False)[0].rule == "generic-secret"

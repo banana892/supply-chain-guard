@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "supply-chain-guard"
-version = "0.1.0"
+version = "0.2.0"
 description = "Checks a project's dependencies for vulnerabilities, suspicious packages and leaked secrets on every pull request."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -28,3 +28,4 @@ select = ["E", "F", "W", "I", "B", "UP"]
 [tool.ruff.lint.per-file-ignores]
 "src/supply_chain_guard/reports.py" = ["E501"]  # HTML/CSS template strings
 "eval/run_eval.py" = ["E501"]  # Markdown table templates
+"eval/projects/**" = ["B008"]  # fixture code follows FastAPI conventions

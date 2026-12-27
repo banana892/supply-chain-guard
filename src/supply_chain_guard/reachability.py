@@ -228,7 +228,26 @@ class CodeIndex:
         return out
 
 
-def assess(finding: Finding, index: CodeIndex, all_deps: list[Dependency] = ()) -> Reachability:
+# Calls that run code chosen by the input, so an advisory's "function not called" proves little.
+# shortcut: only Pillow so far; add entries as other libraries show the same pattern in evaluations.
+DISPATCHERS = {
+    "pillow": [("PIL.Image", "open", "Image.open runs the format decoder chosen by the file's contents")],
+}
+
+
+def _dispatcher_call(dist: str, importers) -> tuple[str, list[str]] | None:
+    for module, func, why in DISPATCHERS.get(str(canonicalize_name(dist)), []):
+        where = [
+            f"{f.path}:{line}" for f, _ in importers if module in f.imports for n, line in f.refs if n == func
+        ]
+        if where:
+            return why, sorted(set(where))
+    return None
+
+
+def assess(
+    finding: Finding, index: CodeIndex, all_deps: list[Dependency] = (), required_by: dict | None = None
+) -> Reachability:
     dep = finding.dependency
     if dep.ecosystem != "PyPI":
         return Reachability(UNKNOWN, "reachability is only analyzed for Python packages")
@@ -241,6 +260,13 @@ def assess(finding: Finding, index: CodeIndex, all_deps: list[Dependency] = ()) 
         if not dep.direct:
             return Reachability(
                 UNKNOWN, "not imported by your code, but used by other packages whose code is not analyzed"
+            )
+        users = (required_by or {}).get(str(canonicalize_name(dep.name)))
+        if users:
+            return Reachability(
+                UNKNOWN,
+                f"not imported by your code, but {', '.join(sorted(users)[:3])} requires it, "
+                "and that package's code is not analyzed",
             )
         if index.dynamic:
             return Reachability(UNKNOWN, "no import found, but your code uses dynamic imports")
@@ -265,6 +291,15 @@ def assess(finding: Finding, index: CodeIndex, all_deps: list[Dependency] = ()) 
     if hits:
         used, where = sorted({n for n, _ in hits}), sorted({w for _, w in hits})
         return Reachability(REACHABLE, f"uses {', '.join(used)}, named in the advisory", "function", where)
+    if strong and (dispatch := _dispatcher_call(dep.name, importers)):
+        why, where = dispatch
+        return Reachability(
+            UNKNOWN,
+            f"no direct use of {', '.join(strong)} (named in the advisory), but your code calls a function "
+            f"that dispatches internally: {why}",
+            None,
+            where,
+        )
     if strong:
         return Reachability(
             NOT_FOUND,
