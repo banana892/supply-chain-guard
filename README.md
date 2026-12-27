@@ -60,10 +60,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: banana892/supply-chain-guard@<commit-sha>
+      - uses: banana892/supply-chain-guard@<commit-sha> # v0.1.0
 ```
 
-On a pull request it compares against the base commit automatically. It uploads SARIF to code scanning,
+On a pull request it compares against the base commit automatically ([example: test PR #1](https://github.com/banana892/supply-chain-guard/pull/1), where only the newly added pyyaml advisories were reported). It uploads SARIF to code scanning,
 writes a summary table to the job page and attaches all reports as an artifact. The inputs are `path`,
 `policy`, `base-ref`, `registry`, `upload-sarif` and `python-version`. See [action.yml](action.yml).
 
@@ -153,14 +153,15 @@ including what the numbers can't show, is in **[EVALUATION.md](EVALUATION.md)**.
 - **The typosquat check compares against the top 1000 names.** A squat of a less popular package won't be
   flagged.
 - **The secret scanner uses patterns**, so it misses formats it doesn't know, and it scans files, not git history.
-- **The Action has been tested by running its steps locally.** The first real run happens once this repository
-  is on GitHub.
+- **PR mode compares findings, not code paths.** A finding counts as new if the base commit doesn't have it, or
+  if it only breaks the policy now (for example, the PR starts calling a vulnerable function). Packages that were
+  not checked are always shown, because they describe how complete the scan is.
 
 ## Development
 
 ```sh
 pip install -e ".[dev]"
-pytest -q                 # 184 tests, offline (SCG_LIVE=1 adds a live OSV test)
+pytest -q                 # 185 tests, offline (SCG_LIVE=1 adds a live OSV test)
 ruff check . && ruff format --check .
 pip install -e ".[eval]" && python eval/run_eval.py   # evaluation, needs network
 ```
